@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Okula Giden Yol</title>
-<meta name="claude:search" content="A coding puzzle game in the style of Hour of Code path games: children line up arrow blocks, repeat loops and functions to walk a student along a path to the school. Four grade levels (1 to 4) each add a new idea, and every level is generated, so there are 90 levels per grade on a level map that shows the stars earned on each. Bright navy, sky blue and gold school theme with a tile board, books to collect and star ratings, in Turkish and English.">
+<meta name="claude:search" content="A coding puzzle game in the style of Hour of Code path games: children line up arrow blocks, repeat loops and functions to walk a student along a path to the school. Four grade levels (1 to 4) each add a new idea, and every level is generated, so there are 90 levels per grade in six chapters, each opening with an idea card and a guided level, on a level map that shows the stars earned on each. Bright navy, sky blue and gold school theme with a tile board, books to collect and star ratings, in Turkish and English.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -38,6 +38,7 @@ header{background:var(--navy);color:#fff;padding:10px max(3vw,14px);display:flex
 <header>
   <div class="brand"><img src="logo.png" alt="Özel Global Eğitim Koleji"><div><h1 id="tTitle">Okula Giden Yol</h1><small id="tSub">Kodla, yürü, okula ulaş</small></div></div>
   <div class="grades" role="group" aria-label="Grade" id="grades"></div>
+  <button class="hbtn who" id="whoBtn" data-sfx="none"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 8.5 0 0 1 17 0z"/></svg><span id="who"></span></button>
   <button class="hbtn" id="bigBtn" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="hbtn" id="langBtn" aria-label="Language">EN</button>
   <button class="hbtn snd" data-sfx-toggle aria-label="Sound"><span class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8a5 5 0 0 1 0 8M17.5 5a9 9 0 0 1 0 14" stroke="currentColor" stroke-width="2" fill="none"/></svg></span><span class="off"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 9l5 6m0-6-5 6" stroke="currentColor" stroke-width="2"/></svg></span></button>
@@ -60,6 +61,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 #heroBody{animation:bob 1.6s ease-in-out infinite;transform-origin:50px 80px}
 @keyframes bob{50%{transform:translateY(-3px)}}
 #hero.bump #heroBody{animation:shake .35s}
+#vBack,#vSide{display:none}#hero.f0 #vFront,#hero.f1 #vFront,#hero.f3 #vFront{display:none}#hero.f0 #vBack{display:inline}#hero.f1 #vSide,#hero.f3 #vSide{display:inline}
+#hero.f3 #vSide{transform:scaleX(-1);transform-box:fill-box;transform-origin:center}.gside{fill:#4babd1}#hero.f3 .gside{fill:#f08a24}
+#hero.dizzy #vFront{display:inline!important}#hero.dizzy #vBack,#hero.dizzy #vSide{display:none!important}
 #xeyes,#dizzy,#excl{display:none}#hero.dizzy #eyes{display:none}#hero.dizzy #xeyes,#hero.dizzy #dizzy,#hero.jump #excl{display:inline}
 .orb{transform-box:view-box;transform-origin:50px 12px;animation:orb 1s linear infinite}@keyframes orb{to{transform:rotate(360deg)}}
 #hero.fall #heroBody,#hero.sink #heroBody,#hero.dive #heroBody,#hero.jump #heroBody{transform-box:fill-box;transform-origin:center}
@@ -87,19 +91,33 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 .msg{min-height:30px;text-align:center;font-weight:700;margin-top:10px;font-size:18px}
 .msg.bad{color:var(--coral)}.msg.good{color:#2f9e55}
 .mapb{background:var(--navy);color:#fff}
+.who{display:flex;align-items:center;gap:6px;max-width:200px}.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who span:empty{display:none}
+.welcome{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:16px;overflow:auto;background:radial-gradient(circle at 20% 10%,#4babd1 0,transparent 40%),radial-gradient(circle at 90% 90%,#eba529 0,transparent 35%),#0d497d}.welcome.show{display:grid}
+.wcard{background:var(--card);border-radius:28px;padding:22px clamp(16px,4vw,34px) 26px;width:min(720px,100%);box-shadow:0 10px 0 #0003;animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
+.wtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}.wtop img{width:70px;border-radius:14px;background:#fff;padding:4px}.wtop h2{margin:0 auto 0 0;font-size:clamp(28px,5vw,40px);line-height:1.05;color:var(--navy)}:root[data-theme=dark] .wtop h2{color:#fff}
+.wq{display:block;font-weight:800;font-size:20px;margin:14px 0 6px}
+#wName{width:100%;font:700 24px/1.2 "Baloo 2",system-ui;padding:12px 16px;border-radius:16px;border:3px solid var(--sky);background:light-dark(#f4fbfe,#10263c);color:var(--ink)}#wName:focus{outline:none;border-color:var(--gold)}
+.wsmall{margin:10px 0 4px;color:var(--muted);font-weight:700;font-size:14px}.wrecent{display:flex;flex-wrap:wrap;gap:6px}
+.wchip{min-height:44px;border-radius:999px;padding:4px 14px;background:light-dark(#eef6fa,#1a3d5f);display:flex;align-items:center;gap:8px;font-weight:700}.wchip small{color:#b87d14}
+.wgrades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}@media(max-width:600px){.wgrades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.wg{border-radius:20px;padding:12px 8px;background:light-dark(#fff,#16395c);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:0;box-shadow:0 5px 0 var(--line);min-height:150px}
+.wg b{font-size:48px;line-height:1;color:var(--navy)}:root[data-theme=dark] .wg b{color:var(--sky)}.wg span{font-weight:800}.wg small{font-size:13px;color:var(--muted);line-height:1.25;margin-top:4px;text-align:center}
+.wg.on{background:var(--gold);border-color:var(--gold);box-shadow:0 5px 0 #b87d14}.wg.on b,.wg.on small,.wg.on span{color:#0c2840}
+.whello{min-height:28px;font-weight:700;color:var(--sky);margin:14px 0 8px;font-size:18px;text-align:center}
+.wgo{width:100%;min-height:60px;font-size:24px}.wgo:disabled{opacity:.4;cursor:default;box-shadow:none}
 .lvmap{position:fixed;inset:0;background:#0d497dd9;z-index:20;display:none;place-items:center;padding:16px}.lvmap.show{display:grid}
 .lvcard{background:var(--card);border-radius:24px;padding:18px 20px;width:min(980px,100%);max-height:calc(100dvh - 32px);overflow:auto;animation:pop .35s cubic-bezier(.2,1.3,.4,1)}
 .lvhead{display:flex;align-items:flex-start;gap:12px;position:sticky;top:-18px;background:var(--card);padding:4px 0 10px;z-index:1}.lvhead>div{margin-inline-end:auto}
 .lvhead h2{margin:0;font-size:30px;line-height:1.05}.lvhead p{margin:2px 0 0;color:var(--muted);font-weight:700}.lvhead p b{color:var(--gold);font-size:20px}
-.lvgrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
-@media(max-width:700px){.lvgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.lvgrid{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px}
+@media(max-width:1000px){.lvgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}@media(max-width:600px){.lvgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .lv{position:relative;min-height:70px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:light-dark(#fff,#16395c);border:3px solid var(--sky);box-shadow:0 4px 0 var(--line);padding:4px 2px}
 .lv b{font-size:22px;line-height:1}.lv i{font-style:normal;font-size:14px;letter-spacing:1px;color:#c9d6df;line-height:1}.lv i em{font-style:normal;color:var(--gold)}
 .lv.done{background:var(--navy);border-color:var(--navy);color:#fff}.lv.done i{color:#ffffff55}
 .lv.cur{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 4px 0 var(--line)}
 .lv[disabled]{background:light-dark(#edf2f5,#10263c);border-color:transparent;color:var(--muted);cursor:default;box-shadow:none}
 .lv .dg{position:absolute;top:5px;inset-inline-end:5px;width:9px;height:9px;border-radius:50%;background:var(--coral)}
-.lvrow{grid-column:1/-1;font-weight:800;color:var(--muted);font-size:14px;margin-top:6px}
+.lvrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:17px;margin:16px 0 6px}.lvrow small{color:var(--gold);font-size:15px}.lv{min-height:62px}
 .lvleg{color:var(--muted);font-size:14px;margin:12px 0 0;display:flex;align-items:center;gap:6px}.lvleg::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--coral)}
 .win{position:absolute;inset:0;background:#0d497dcc;border-radius:24px;display:none;place-items:center;z-index:5;overflow:hidden}
 .win.show{display:grid}
@@ -124,6 +142,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
   <div class="board"><svg id="svg" aria-label="Map"></svg></div>
   <div class="lightbar" id="lightBar" hidden></div>
   <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle"><div class="wcard">
+  <div class="wtop"><img src="logo.png" alt="Özel Global Eğitim Koleji"><h2 id="wTitle"></h2><button class="chip" id="wLang" data-sfx="none"></button></div>
+  <label class="wq" for="wName" id="wAsk"></label><input id="wName" autocomplete="off" maxlength="30" spellcheck="false">
+  <div id="wRecentBox"><p class="wsmall" id="wRecentT"></p><div class="wrecent" id="wRecent"></div></div>
+  <p class="wq" id="wGradeT"></p><div class="wgrades" id="wGrades"></div>
+  <p class="whello" id="wHello" aria-live="polite"></p><button class="big wgo" id="wGo" data-sfx="none" disabled></button></div></div>
+  <div class="lvmap" id="intro" role="dialog" aria-modal="true" aria-labelledby="inT"><div class="lvcard intro"><p class="inChap" id="inChap"></p><h2 id="inT"></h2><div class="inVis" id="inVis"></div><p class="inP" id="inP"></p><button class="big" id="inGo" data-sfx="none"></button></div></div>
   <div class="lvmap" id="lvmap" role="dialog" aria-modal="true" aria-labelledby="lvT"><div class="lvcard"><div class="lvhead"><div><h2 id="lvT"></h2><p id="lvTot"></p></div><button class="chip" id="lvClose" aria-label="Close" data-sfx="none">×</button></div>
   <div class="lvgrid" id="lvGrid"></div><p class="lvleg" id="lvLeg"></p></div></div>
   <div class="win" id="win"><div class="winCard"><h2 id="winT"></h2><div class="stars" id="winS"></div><p id="winP"></p>
@@ -141,7 +166,25 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 .blk{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;color:#fff;box-shadow:0 4px 0 #0005;transition:transform .12s}
 .blk:active{transform:translateY(3px)}
 .blk svg{width:30px;height:30px}
-.t-wait{background:#5b6b7a}.t-mv{background:var(--navy)}.t-turn{background:var(--sky)}.t-loop{background:var(--gold);color:#0c2840}.t-call{background:var(--coral)}
+.t-wait{background:#5b6b7a}.t-turnL{background:#f08a24}.t-turnR{background:var(--sky)}
+.blk{position:relative}.blk small{position:absolute;bottom:1px;left:0;right:0;font-size:11px;font-weight:800;line-height:1;text-align:center}.blk:has(small) svg{margin-top:-8px}
+.glow{animation:glow 1s ease-in-out infinite;position:relative;z-index:2}@keyframes glow{50%{box-shadow:0 0 0 6px #ffd76a,0 0 22px #ffd76a}}
+.prog.glow{animation:glowB 1s ease-in-out infinite}@keyframes glowB{50%{border-color:#ffb400;background:light-dark(#fff3cc,#3a3a20)}}
+.model{border:3px solid var(--gold)}.model h3{color:#b87d14}.mrow em{font-style:normal;font-weight:800;font-size:14px;color:var(--muted)}
+.mprog{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.gh{opacity:.3;pointer-events:none;width:44px;height:44px}.gh.ok{opacity:1}.gh.nx{opacity:.75;outline:3px dashed var(--gold);outline-offset:2px}
+.loop.gh{width:auto;height:auto;flex-basis:auto}.loop.gh .lb{min-height:52px}.loop.gh .gh{opacity:1}.loop.gh:not(.ok) .gh:not(.ok){opacity:.45}
+.mtip{margin:4px 0 0;font-weight:700;color:var(--coral);min-height:1em}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.mh b{color:var(--navy);font-size:18px;margin-inline-end:auto}:root[data-theme=dark] .mh b{color:var(--sky)}.qbtn{min-width:40px;min-height:40px;border-radius:50%;font-size:20px}
+.pv{fill:#fff;stroke:var(--navy);stroke-width:4;opacity:.9}.pvl{fill:none;stroke:#fff;stroke-width:8;stroke-dasharray:2 16;stroke-linecap:round;opacity:.95}
+#prevB[aria-pressed=true]{background:var(--sky);color:#fff}
+.intro{max-width:560px;text-align:center}.intro h2{font-size:36px;margin:0 0 10px;line-height:1.05}.inChap{margin:0 0 4px;font-weight:800;color:var(--coral)}
+.inVis{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;min-height:90px;padding:14px;border-radius:18px;background:light-dark(#eef7fb,#173a5b);margin-bottom:12px}
+.inVis .blk{box-shadow:0 3px 0 #0004}.inP{font-size:19px;margin:0 0 16px}.eq{font-size:30px;color:var(--navy)}:root[data-theme=dark] .eq{color:#fff}
+.miniLoop{display:inline-flex;align-items:center;gap:4px;background:var(--gold);border-radius:12px;padding:5px 8px;font-weight:800;color:#0c2840}.miniLoop .blk{width:40px;height:40px}
+.fnBox{display:inline-flex;gap:4px;padding:6px;border:3px dashed var(--coral);border-radius:14px}.big2{font-size:26px;padding:6px 18px}.blk.bad{outline:4px solid var(--coral)}
+.lightbar.demo{margin:0;width:100%}.turnDemo{display:flex;align-items:center;gap:12px}.turnDemo>div{display:flex;gap:6px}
+.turnDemo .vBack,.turnDemo .vSide,.turnDemo .dizzy,.turnDemo .excl,.turnDemo .heroBus,.turnDemo .xeyes,.turnDemo .facing{display:none}.turnDemo .f0 .vFront{display:none}.turnDemo .f0 .vBack{display:inline}
+.turnDemo .gside{fill:#4babd1}.t-mv{background:var(--navy)}.t-turn{background:var(--sky)}.t-loop{background:var(--gold);color:#0c2840}.t-call{background:var(--coral)}
 .prog{min-height:76px;border:3px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;cursor:pointer}
 .prog.sel,.lb.sel{border-color:var(--gold);background:light-dark(#fff8e8,#2a3a40)}
 .prog:empty::before{content:attr(data-empty);color:var(--muted);font-size:15px;align-self:center;padding:4px}
@@ -152,7 +195,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 .lh .x{margin-inline-start:auto}
 .lb{min-height:62px;border:3px dashed #fff8;border-radius:12px;padding:5px;display:flex;flex-wrap:wrap;gap:6px;background:#fff6;cursor:pointer}
 .on{outline:4px solid #2fbf6b;outline-offset:2px}
-.ctrl{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.ctrl{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:8px}
 .ctrl .big{padding:0 10px;font-size:17px}
 .run{background:#2fbf6b;box-shadow:0 4px 0 #1e8a4a;color:#fff}
 .small{display:flex;gap:8px;flex-wrap:wrap}
@@ -167,10 +210,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 <aside class="panel" id="panel">
   <div class="box mission" id="mission"></div>
   <div class="box"><h3 id="palT"></h3><div class="pal" id="pal"></div><p class="legend" id="legend"></p></div>
+  <div class="box model" id="modelBox" hidden><h3 id="modelT"></h3><div id="model"></div><p class="mtip" id="modelTip"></p></div>
   <div class="box"><h3><span id="progT"></span><span class="cnt" id="cntMain"></span></h3><div class="prog sel" id="progMain" data-root="main"></div></div>
   <div class="box" id="fnBox" hidden><h3><span id="fnT"></span><span class="cnt" id="cntFn"></span></h3><div class="prog" id="progFn" data-root="fn"></div></div>
-  <div class="ctrl"><button class="big run" id="runB" data-sfx="none"></button><button class="big alt" id="undoB"></button><button class="big alt" id="clearB"></button></div>
-  <div class="small"><button class="chip" id="speedB"></button><button class="chip" id="hintB"></button><button class="chip" id="resetB"></button></div>
+  <div class="ctrl"><button class="big run" id="runB" data-sfx="none"></button><button class="big alt" id="stepB" data-sfx="none"></button><button class="big alt" id="undoB"></button><button class="big alt" id="clearB"></button></div>
+  <div class="small"><button class="chip" id="speedB"></button><button class="chip" id="prevB" aria-pressed="false"></button><button class="chip" id="hintB"></button><button class="chip" id="resetB"></button></div>
 </aside>
 </main>
 
@@ -178,28 +222,89 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;max-width:1
 <script>
 {
 const S=n=>{try{window.SFX&&SFX.play(n)}catch(e){}};
-const T={tr:{title:'Okula Giden Yol',sub:'Kodla, yürü, okula ulaş',grade:'Sınıf',level:'Seviye',run:'▶ Çalıştır',undo:'Geri al',clear:'Temizle',speed:'Hız',hint:'İpucu',reset:'Başa dön',newMap:'Haritalar',mapT:'{g}. Sınıf haritası',tot:'{s} / {m} yıldız · {d} / 90 seviye bitti',dbgLeg:'Kırmızı nokta: hata ayıklama seviyesi',rows:'Seviye {a}–{b}',done90:'Tebrikler! 90 seviyenin hepsini bitirdin.',pal:'Bloklar',prog:'Programım',fn:'Fonksiyon',empty:'Blokları buraya ekle',repeat:'Tekrarla',big:'Büyük ekran',
- m1:'Öğrenciyi <b>okula</b> götürmek için okları sırala.',m2:'Önce tüm <b>kitapları</b> topla, sonra okula git. Blok sınırına dikkat!',m3:'Yollar uzun! <b>Tekrarla</b> bloğuyla kısa bir program yaz.',m4:'Öğrenci <b>baktığı yöne</b> yürür. Tekrarlanan parçayı <b>fonksiyona</b> koy.',
- debug:'<b>Hata ayıklama!</b> Bu program okula ulaşmıyor. Hatalı bloğu bul ve düzelt.',fKey:'Önce <b>anahtarı</b> al, sonra kapı açılır.',fBus:'<b>Otobüs durağına</b> bas, otobüs seni yolun karşısına taşır.',fLight:'<b>Trafik ışığı</b> kırmızıyken geçme. <b>Bekle</b> bloğu 1 adım bekletir.',
- leg1:'Bir bloğa dokununca silinir. Klavyede ok tuşları da çalışır.',leg3:'Tekrarla bloğunu ekle, sarı kutuya dokun, içine blok koy.',leg4:'İleri, sola dön, sağa dön. F bloğu fonksiyonu çalıştırır.',
- bump:'Hop! Bu yoldan gidilmez.',passed:'Okulu geçtin! Programında fazla blok var. ',tree:'Bonk! Ağaca çarptın. Sadece taş yolda yürüyebilirsin.',rock:'Ayy! Taşa takıldın, başın döndü.',bush:'Hop! Çalıların içine daldın!',mud:'Şap! Çimdeki çamura bastın. Taş yoldan çıkma!',edge:'Uuuu! Haritanın dışına düştün!',car:'Dikkat, araba! Öğrenci geri zıpladı.',redCar:'Kırmızı ışıkta geçilmez! Araba geçti, beklemen gerekiyordu.',gate:'Bonk! Kapı kilitli. Önce anahtarı al.',red:'Kırmızı ışık! Beklemen gerekiyordu.',notThere:'Okula henüz varmadık. Programı düzelt.',books:'Kitapları unuttun! Hepsini topla.',limit:'Blok sınırı doldu!',empty2:'Önce birkaç blok ekle.',win:'Okula vardın!',winP:'{u} blok kullandın. En iyisi {o} blok.',again:'Tekrar',next:'Sonraki ›',hintTxt:'İpucu kullandın: en fazla 2 yıldız.',fnRec:'Fonksiyonun içine F konmaz.',milestone:'{n}. seviye tamam! Harika gidiyorsun.',lockNext:'Önce bu seviyeyi bitir.',light:'Işık (her blok 1 adım):',dbg:'Hata ayıklama'},
- en:{title:'Road to School',sub:'Code it, walk it, reach school',grade:'Grade',level:'Level',run:'▶ Run',undo:'Undo',clear:'Clear',speed:'Speed',hint:'Hint',reset:'Restart',newMap:'Levels',mapT:'Grade {g} map',tot:'{s} / {m} stars · {d} / 90 levels done',dbgLeg:'Red dot: debug level',rows:'Levels {a}–{b}',done90:'Amazing! You finished all 90 levels.',pal:'Blocks',prog:'My program',fn:'Function',empty:'Add blocks here',repeat:'Repeat',big:'Big screen',
- m1:'Line up the arrows to walk the student to <b>school</b>.',m2:'Collect every <b>book</b> first, then go to school. Watch the block limit!',m3:'Long roads! Use the <b>Repeat</b> block to write a short program.',m4:'The student walks <b>the way they face</b>. Put the repeating part in a <b>function</b>.',
- debug:'<b>Debug time!</b> This program doesn’t reach school. Find the wrong block and fix it.',fKey:'Get the <b>key</b> first, then the gate opens.',fBus:'Step on the <b>bus stop</b> and the bus carries you across.',fLight:'Don’t cross on a <b>red light</b>. The <b>Wait</b> block waits 1 step.',
- leg1:'Tap a block to delete it. Keyboard arrows work too.',leg3:'Add a Repeat block, tap the gold box, put blocks inside.',leg4:'Forward, turn left, turn right. The F block runs your function.',
- bump:'Oops! That way is blocked.',passed:'You walked past the school! Your program has extra blocks. ',tree:'Bonk! You walked into a tree. Stay on the stone path.',rock:'Ouch! You tripped on a rock and got dizzy.',bush:'Whoops! You dived into a bush!',mud:'Splat! You stepped in the mud. Stay on the path!',edge:'Whoooa! You fell off the map!',car:'Watch out, a car! The student jumped back.',redCar:'Never cross on red! A car went by, you needed to wait.',gate:'Bonk! The gate is locked. Get the key first.',red:'Red light! You needed to wait.',notThere:'Not at school yet. Fix the program.',books:'You missed some books! Collect them all.',limit:'Block limit reached!',empty2:'Add some blocks first.',win:'You made it to school!',winP:'You used {u} blocks. Best is {o}.',again:'Replay',next:'Next ›',hintTxt:'Hint used: 2 stars at most.',fnRec:'F can’t go inside the function.',milestone:'Level {n} done! Great work.',lockNext:'Finish this level first.',light:'Light (each block = 1 step):',dbg:'Debug'}};
-let st={g:1,lang:'tr',lvl:{1:1,2:1,3:1,4:1},max:{1:1,2:1,3:1,4:1},stars:{},big:false};
-try{const s=JSON.parse(localStorage.getItem('okulyolu:v1'));if(s&&s.lvl)st=Object.assign(st,s)}catch(e){}
-const save=()=>{try{localStorage.setItem('okulyolu:v1',JSON.stringify(st))}catch(e){}};
-const t=k=>T[st.lang][k];
+// sound: play through the iPad/iPhone silent switch, and at full volume on classroom speakers
+(()=>{const go=()=>{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}};go();['pointerdown','keydown','touchstart'].forEach(t=>addEventListener(t,go,{once:true,capture:true}));
+ addEventListener('load',()=>{try{if(window.SFX&&localStorage.getItem('sfx:volume')===null)SFX.setVolume(1)}catch(e){}})})();
+const T={tr:{title:'Okula Giden Yol',sub:'Kodla, yürü, okula ulaş',grade:'Sınıf',level:'Seviye',chapter:'Bölüm',run:'▶ Çalıştır',step:'Adım',undo:'Geri al',clear:'Temizle',speed:'Hız',hint:'İpucu',reset:'Başa dön',newMap:'Haritalar',mapT:'{g}. Sınıf haritası',tot:'{s} / {m} yıldız · {d} / 90 seviye bitti',dbgLeg:'Kırmızı nokta: hata ayıklama seviyesi',done90:'Tebrikler! 90 seviyenin hepsini bitirdin.',pal:'Bloklar',prog:'Programım',fn:'Fonksiyon',empty:'Blokları buraya ekle',repeat:'Tekrarla',big:'Büyük ekran',
+ model:'Model program: aynısını kur',modelFn:'Fonksiyon',exitLoop:'Sarı kutudan çıkmak için Programım alanına dokun.',goFn:'Şimdi Fonksiyon kutusuna dokun.',extra:'Fazla blok var: Geri al.',prevOn:'Önizleme: açık',prevOff:'Önizleme: kapalı',prevNote:'Önizleme açıldı: en fazla 2 yıldız.',start:'Hadi başlayalım!',askName:'Adın ne?',namePh:'Adını ve soyadını yaz',askGrade:'Kaçıncı sınıftasın?',go:'Başla ▶',recent:'Bu cihazda oynayanlar:',welcomeBack:'Tekrar hoş geldin {n}! En son {g}. Sınıf, Seviye {l}.',newStudent:'Merhaba {n}! İlerlemen bu adla kaydedilecek.',newIdea:'Yeni!',again2:'Bilgi kartı',
+ fKey:'Önce <b>anahtarı</b> al, sonra kapı açılır.',fBus:'<b>Otobüs durağına</b> bas, otobüs seni yolun karşısına taşır.',fLight:'<b>Trafik ışığı</b> kırmızıyken geçme. <b>Bekle</b> bloğu 1 adım bekletir.',
+ leg1:'Bir bloğa dokununca silinir. Klavyede ok tuşları da çalışır.',leg3:'Tekrarla bloğunu ekle, sarı kutuya dokun, içine blok koy.',leg4:'Turuncu blok = sol el tarafına dön. Mavi blok = sağ el tarafına dön.',
+ sol:'Sol',sag:'Sağ',
+ bump:'Hop! Bu yoldan gidilmez.',passed:'Okulu geçtin! Programında fazla blok var. ',tree:'Bonk! Ağaca çarptın. Sadece taş yolda yürüyebilirsin.',rock:'Ayy! Taşa takıldın, başın döndü.',bush:'Hop! Çalıların içine daldın!',mud:'Şap! Çimdeki çamura bastın. Taş yoldan çıkma!',edge:'Uuuu! Haritanın dışına düştün!',car:'Dikkat, araba! Öğrenci geri zıpladı.',redCar:'Kırmızı ışıkta geçilmez! Araba geçti, beklemen gerekiyordu.',gate:'Bonk! Kapı kilitli. Önce anahtarı al.',notThere:'Okula henüz varmadık. Programı düzelt.',books:'Kitapları unuttun! Hepsini topla.',limit:'Blok sınırı doldu!',empty2:'Önce birkaç blok ekle.',win:'Okula vardın!',winP:'{u} blok kullandın. En iyisi {o} blok.',again:'Tekrar',next:'Sonraki ›',hintTxt:'İpucu kullandın: en fazla 2 yıldız.',helpCap:'İpucu veya Önizleme kullandığın için 2 yıldız. Yardımsız tekrar oyna, 3 yıldız kazan!',fnRec:'Fonksiyonun içine F konmaz.',milestone:'{n}. seviye tamam! Harika gidiyorsun.',lockNext:'Önce bu seviyeyi bitir.',light:'Işık (her blok 1 adım):',dbg:'Hata ayıklama'},
+ en:{title:'Road to School',sub:'Code it, walk it, reach school',grade:'Grade',level:'Level',chapter:'Chapter',run:'▶ Run',step:'Step',undo:'Undo',clear:'Clear',speed:'Speed',hint:'Hint',reset:'Restart',newMap:'Levels',mapT:'Grade {g} map',tot:'{s} / {m} stars · {d} / 90 levels done',dbgLeg:'Red dot: debug level',done90:'Amazing! You finished all 90 levels.',pal:'Blocks',prog:'My program',fn:'Function',empty:'Add blocks here',repeat:'Repeat',big:'Big screen',
+ model:'Model program: build the same',modelFn:'Function',exitLoop:'Tap My program to leave the gold box.',goFn:'Now tap the Function box.',extra:'Extra block: press Undo.',prevOn:'Preview: on',prevOff:'Preview: off',prevNote:'Preview on: 2 stars at most.',start:'Let’s go!',askName:'What’s your name?',namePh:'Type your first and last name',askGrade:'Which grade are you in?',go:'Start ▶',recent:'Played on this device:',welcomeBack:'Welcome back {n}! Last time: Grade {g}, Level {l}.',newStudent:'Hi {n}! Your progress will be saved under this name.',newIdea:'New!',again2:'Idea card',
+ fKey:'Get the <b>key</b> first, then the gate opens.',fBus:'Step on the <b>bus stop</b> and the bus carries you across.',fLight:'Don’t cross on a <b>red light</b>. The <b>Wait</b> block waits 1 step.',
+ leg1:'Tap a block to delete it. Keyboard arrows work too.',leg3:'Add a Repeat block, tap the gold box, put blocks inside.',leg4:'Orange block = turn to the left-hand side. Blue block = turn to the right-hand side.',
+ sol:'Left',sag:'Right',
+ bump:'Oops! That way is blocked.',passed:'You walked past the school! Your program has extra blocks. ',tree:'Bonk! You walked into a tree. Stay on the stone path.',rock:'Ouch! You tripped on a rock and got dizzy.',bush:'Whoops! You dived into a bush!',mud:'Splat! You stepped in the mud. Stay on the path!',edge:'Whoooa! You fell off the map!',car:'Watch out, a car! The student jumped back.',redCar:'Never cross on red! A car went by, you needed to wait.',gate:'Bonk! The gate is locked. Get the key first.',notThere:'Not at school yet. Fix the program.',books:'You missed some books! Collect them all.',limit:'Block limit reached!',empty2:'Add some blocks first.',win:'You made it to school!',winP:'You used {u} blocks. Best is {o}.',again:'Replay',next:'Next ›',hintTxt:'Hint used: 2 stars at most.',helpCap:'You used Hint or Preview, so 2 stars. Replay without help to earn 3!',fnRec:'F can’t go inside the function.',milestone:'Level {n} done! Great work.',lockNext:'Finish this level first.',light:'Light (each block = 1 step):',dbg:'Debug'}};
+// chapter ideas: [title tr, title en, text tr, text en]
+const IDEA={
+ arrows:['Okları sırala','Line up the arrows','Her ok öğrenciyi <b>1 kare</b> yürütür. Okları sırayla diz, sonra <b>Çalıştır</b>’a bas. Noktalı ayak izleri programın nereye gittiğini gösterir.','Each arrow walks the student <b>1 square</b>. Line them up, then press <b>Run</b>. The dotted footprints show where your program goes.'],
+ corner:['Köşeyi dön','Turn the corner','Yol döndüğünde ok da değişir. Önce <b>sağa</b> giden okları, sonra <b>aşağı</b> giden okları koy.','When the road turns, the arrow changes too. First the <b>right</b> arrows, then the <b>down</b> arrows.'],
+ winding:['Kıvrımlı yollar','Winding roads','Yolu parmağınla takip et ve <b>her kare için bir ok</b> koy. Yeşil çimlere basma!','Follow the road with your finger and add <b>one arrow per square</b>. Don’t step on the grass!'],
+ key:['Anahtar ve kapı','Key and gate','Kilitli kapıdan geçmek için önce <b>anahtarın</b> olduğu kareye git. Anahtar alınınca kapı açılır.','To pass the locked gate, walk onto the <b>key</b> first. Then the gate opens.'],
+ long:['Uzun yolculuk','Long journey','Harita büyüdü! Önce kareleri <b>say</b>, sonra okları ekle. Takılırsan <b>Adım</b> düğmesiyle tek tek dene.','The map got bigger! <b>Count</b> the squares first. Stuck? Try one block at a time with <b>Step</b>.'],
+ debug:['Hata avcısı','Bug hunter','Program hazır ama bir yerde <b>hata</b> var. Çalıştır, öğrencinin nerede şaşırdığına bak ve o bloğu düzelt.','The program is ready but has a <b>bug</b>. Run it, see where the student goes wrong, and fix that block.'],
+ books:['Kitapları topla','Collect the books','Kitabın üstünden geçince kitap toplanır. <b>Bütün kitaplar</b> toplanmadan okul kapısı açılmaz.','Walk over a book to pick it up. School only counts when <b>all books</b> are collected.'],
+ branch:['Git ve geri dön','There and back','Bazı kitaplar <b>yan yolda</b>. Kitaba git, aynı yoldan <b>geri gel</b>, sonra okula devam et.','Some books are on a <b>side path</b>. Go get it, <b>come back</b> the same way, then go on to school.'],
+ limit:['Blok sınırı','Block limit','Programım’ın yanındaki sayı kaç blok kullanabileceğini söyler. <b>En kısa yolu</b> bul!','The number next to My program tells how many blocks you may use. Find the <b>shortest way</b>!'],
+ bus:['Okul otobüsü','School bus','Gri yol araba yoludur, orada yürünmez. <b>Otobüs durağına</b> bas, otobüs seni karşıdaki durağa taşır. Sonra yürümeye devam et.','The grey road is for cars, you can’t walk there. Step on the <b>bus stop</b> and the bus takes you to the other stop. Then keep walking.'],
+ mix2:['Hepsi bir arada','All together','Otobüs, kitaplar ve anahtar aynı haritada. Önce <b>planla</b>, sonra kodla.','Bus, books and key on one map. <b>Plan</b> first, then code.'],
+ loop:['Tekrarla bloğu','The Repeat block','Aynı oku tekrar tekrar koymak yerine <b>Tekrarla</b> kullan. Sarı kutuya bir ok koy, sayıyı <b>+ −</b> ile ayarla.','Instead of the same arrow again and again, use <b>Repeat</b>. Put one arrow in the gold box and set the number with <b>+ −</b>.'],
+ loop2:['Tekrar ve köşeler','Repeat and corners','Her düz parça için bir <b>Tekrarla</b>. Köşeden sonra yeni bir Tekrarla eklemek için önce <b>Programım</b> alanına dokun.','One <b>Repeat</b> per straight part. To add a new Repeat after a corner, first tap <b>My program</b>.'],
+ light:['Trafik ışığı','Traffic light','Her blok <b>1 adım</b> sürer. Haritanın altındaki şerit hangi adımda ışığın <b>yeşil</b> olduğunu gösterir. Kırmızıysa <b>Bekle</b> bloğu ekle.','Each block takes <b>1 step</b>. The strip under the map shows which steps are <b>green</b>. If it’s red, add a <b>Wait</b> block.'],
+ light2:['Işık ve tekrar','Light and repeat','Bekle bloklarını da <b>Tekrarla</b> içine koyabilirsin.','You can put Wait blocks inside <b>Repeat</b> too.'],
+ mix3:['Kitap ve anahtar','Books and keys','Tekrarla ile kısa programlar yaz, <b>kitapları</b> ve <b>anahtarı</b> unutma.','Write short programs with Repeat and don’t forget the <b>books</b> and the <b>key</b>.'],
+ turn:['Nereye bakıyorsun?','Which way are you facing?','Artık öğrenci <b>baktığı yöne</b> yürür. <b>Turuncu eldiven sol el</b>, <b>mavi eldiven sağ el</b>. Dönmek istediğin taraftaki eldivenin rengindeki bloğu seç!','Now the student walks <b>the way they face</b>. <b>Orange glove = left hand</b>, <b>blue glove = right hand</b>. Pick the block with the colour of the glove on the side you want to turn to!'],
+ turn2:['Dön ve tekrarla','Turn and repeat','Önce <b>dön</b>, sonra <b>Tekrarla</b> ile ileri yürü.','First <b>turn</b>, then walk forward with <b>Repeat</b>.'],
+ fn:['Fonksiyon nedir?','What is a function?','Fonksiyon <b>senin yaptığın yeni bir blok</b>. Tekrar eden parçayı Fonksiyon kutusuna koy, sonra <b>F</b> bloğuyla çağır.','A function is <b>a new block you make</b>. Put the repeating part in the Function box, then call it with the <b>F</b> block.'],
+ stairs:['Merdiven yollar','Staircase roads','Merdiven gibi yollarda aynı hareket tekrar eder: <b>ileri, dön, ileri, dön</b>. Bunu fonksiyona koy.','On staircase roads the same moves repeat: <b>forward, turn, forward, turn</b>. Put that in the function.'],
+ fnloop:['Fonksiyon ve tekrar','Function and repeat','<b>F</b> bloğunu <b>Tekrarla</b> içine koyarak programı daha da kısalt.','Put the <b>F</b> block inside <b>Repeat</b> to make the program even shorter.']};
+const fl=Math.floor,AB=['U','D','L','R'];
+// per grade: 6 chapters × 15 levels. mk(i) returns the map recipe for position i (0–14)
+const CH={
+1:[{id:'arrows',pal:AB,mk:i=>({N:5+(i>8),shape:['seg',1,2,3+(i>3)+(i>8)],dec:i<5?0:1})},
+   {id:'corner',pal:AB,mk:i=>({N:5,shape:['seg',2,1,2+(i>7)],dec:1})},
+   {id:'winding',pal:AB,mk:i=>({N:5+(i>9),shape:['walk',4+fl(i/3),.5],dec:1+(i>7)})},
+   {id:'key',pal:AB,mk:i=>({N:5+(i>7),shape:['walk',4+fl(i/4),.5],dec:1+(i>6),key:1,keyTip:i>=8})},
+   {id:'long',pal:AB,mk:i=>({N:6,shape:['walk',6+fl(i/3),.5],dec:2+(i>8),key:i%3===2})},
+   {id:'debug',pal:AB,mk:i=>({N:6,shape:['walk',5+fl(i/3),.5],dec:2,key:i%4===1,debug:i%3!==2})}],
+2:[{id:'books',pal:AB,mk:i=>({N:6,shape:['walk',5+fl(i/4),.5],dec:1+(i>6),books:1+(i>5)})},
+   {id:'branch',pal:AB,mk:i=>({N:6,shape:['walk',5+fl(i/5),.5],dec:2,books:1+(i>7),branch:1})},
+   {id:'limit',pal:AB,mk:i=>({N:6+(i>7),shape:['walk',6+fl(i/4),.5],dec:2+(i>9),books:1+(i>5),branch:i>5,slack:i>9?1:2})},
+   {id:'bus',pal:AB,mk:i=>({N:7,shape:['walk',10+fl(i/6),.55],dec:1+(i>6),books:i>4?1:0,bus:1,slack:3})},
+   {id:'mix2',pal:AB,mk:i=>({N:7,shape:['walk',10+fl(i/4),.5],dec:2,books:1+(i>8),bus:i%2===0,key:i%2===1,keyTip:1,slack:2})},
+   {id:'debug',pal:AB,mk:i=>({N:7,shape:['walk',8+fl(i/3),.5],dec:2,books:1+(i>6),bus:i%3===0,key:i%3===1,slack:2,debug:i%3!==2})}],
+3:[{id:'loop',pal:[...AB,'loop'],mk:i=>({N:7+(i>9),shape:['seg',1,3,5+fl(i/5)],dec:i<6?0:1,slack:i<3?3:1})},
+   {id:'loop2',pal:[...AB,'loop'],mk:i=>({N:7+(i>8),shape:['seg',2+fl(i/6),3,3+fl(i/5)],dec:1+(i>6),slack:i<5?3:2})},
+   {id:'light',pal:[...AB,'loop','W'],mk:i=>({N:7,shape:['seg',1+(i>7),3,4+(i>4)],dec:1,light:1,lp:2,slack:3})},
+   {id:'light2',pal:[...AB,'loop','W'],mk:i=>({N:7+(i>8),shape:['seg',2+fl(i/7),2,4+fl(i/5)],dec:2,light:1,slack:2})},
+   {id:'mix3',pal:[...AB,'loop','W'],mk:i=>({N:8,shape:['seg',3+(i>6),2,3+fl(i/4)],dec:2,books:1+(i>8),key:i%2===1,light:i%3===0,slack:2})},
+   {id:'debug',pal:[...AB,'loop','W'],mk:i=>({N:8,shape:['seg',3+(i>7),2,4+fl(i/5)],dec:2,books:i%2,light:i%3===0,key:i%4===1,slack:2,debug:i%3!==2})}],
+4:[{id:'turn',pal:['F','TL','TR'],mk:i=>({N:5+(i>7),shape:['seg',2+(i>9),1,2+(i>5)],dec:i<4?0:1,rel:1,faceFirst:i<2})},
+   {id:'turn2',pal:['F','TL','TR','loop'],mk:i=>({N:6+(i>6),shape:['seg',2+fl(i/5),2,3+fl(i/5)],dec:1+(i>6),rel:1,slack:i<5?3:2})},
+   {id:'fn',pal:['F','TL','TR','loop','call'],mk:i=>({N:6,shape:['stair',1+(i>6),1,2+(i>9)],dec:1,rel:1})},
+   {id:'stairs',pal:['F','TL','TR','loop','call'],mk:i=>({N:7,shape:['stair',1+fl(i/5),1+fl(i/8),2+(i>6)],dec:2,rel:1})},
+   {id:'fnloop',pal:['F','TL','TR','loop','call'],mk:i=>({N:8,shape:['stair',1+fl(i/6),1+fl(i/7),3+(i>7)],dec:2,books:i%2,rel:1})},
+   {id:'debug',pal:['F','TL','TR','loop','call'],mk:i=>({N:8,shape:['stair',1+fl(i/5),1+(i%3===0),2+(i%2)],dec:2,books:i%3===1,key:i%4===2,rel:1,debug:i%3!==2})}]};
+// student profiles: one progress record per name, kept in this browser
+const fresh=()=>({g:1,lvl:{1:1,2:1,3:1,4:1},max:{1:1,2:1,3:1,4:1},stars:{},seen:{}});
+let DB={cur:null,lang:'tr',big:false,users:{}};
+try{const d=JSON.parse(localStorage.getItem('okulyolu:v2'));if(d&&d.users)DB=Object.assign(DB,d)}catch(e){}
+try{const old=JSON.parse(localStorage.getItem('okulyolu:v1'));if(old&&old.stars&&Object.keys(old.stars).length&&!DB.users['misafir']){DB.users['misafir']={name:'Misafir',...fresh(),g:old.g||1,lvl:old.lvl,max:old.max,stars:old.stars,seen:old.seen||{},at:0};DB.lang=old.lang||DB.lang}}catch(e){}
+let st={...fresh(),name:'',lang:DB.lang,big:DB.big};
+const nkey=n=>n.trim().replace(/\s+/g,' ').toLocaleLowerCase('tr');
+const save=()=>{DB.lang=st.lang;DB.big=st.big;if(DB.cur){const{g,lvl,max,stars,seen,name}=st;DB.users[DB.cur]={name,g,lvl,max,stars,seen,at:Date.now()}}try{localStorage.setItem('okulyolu:v2',JSON.stringify(DB))}catch(e){}};
+function useStudent(name){const k=nkey(name),u=DB.users[k];DB.cur=k;st={...fresh(),...(u||{}),name:u?u.name:name.trim().replace(/\s+/g,' '),lang:st.lang,big:st.big};return!!u}
+const t=k=>T[st.lang][k],li=st=>st.lang==='tr'?0:1;
 const $=id=>document.getElementById(id);
 const DX=[0,1,0,-1],DY=[-1,0,1,0],DIR={U:0,R:1,D:2,L:3},DN=['U','R','D','L'];
 function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
-let mapSalt=0,uid=1;
+let uid=1;
 const nd=(t,n,body)=>body?{id:uid++,t,n,body}:{id:uid++,t};
 const count=l=>l.reduce((s,n)=>s+1+(n.body?count(n.body):0),0);
 const clone=l=>l.map(n=>n.body?nd(n.t,n.n,clone(n.body)):nd(n.t));
-const cost=s=>s>=3?2:s;
+const tok=l=>l.flatMap(n=>n.t==='loop'?['L'+n.n,...tok(n.body),'E']:[n.t]);
 const green=(lt,tk)=>Math.floor((tk+lt.ph)/lt.p)%2===0;
 
 // ---------- level generation ----------
@@ -213,35 +318,40 @@ function walkPath(R,N,L,sp){for(let tr=0;tr<600;tr++){let c=[[0,0]],d=Math.floor
   if(c.length===L+1){const f=fit(c,N,R);if(f)return{path:f}}}return walkPath(R,N,L-1,sp)}
 function segPath(R,N,k,lo,hi){for(let tr=0;tr<800;tr++){let c=[[0,0]],d=Math.floor(R()*4);
   for(let s=0;s<k;s++){if(s)d=(d+(R()<.5?1:3))%4;const len=lo+Math.floor(R()*(hi-lo+1));for(let i=0;i<len;i++){const p=c[c.length-1];c.push([p[0]+DX[d],p[1]+DY[d]])}}
-  if(okShape(c)){const f=fit(c,N,R);if(f)return{path:f}}}return segPath(R,N,k-1,lo,hi)}
+  if(okShape(c)){const f=fit(c,N,R);if(f)return{path:f}}}return k>1?segPath(R,N,k-1,lo,hi):segPath(R,N,1,lo,Math.max(lo,hi-1))}
 function stairPath(R,N,a,b,r){for(let tr=0;tr<200;tr++){const d1=Math.floor(R()*4),left=R()<.5,d2=left?(d1+3)%4:(d1+1)%4;let c=[[0,0]];
   for(let i=0;i<r;i++){for(let j=0;j<a;j++){const p=c[c.length-1];c.push([p[0]+DX[d1],p[1]+DY[d1]])}for(let j=0;j<b;j++){const p=c[c.length-1];c.push([p[0]+DX[d2],p[1]+DY[d2]])}}
   const f=fit(c,N,R);if(f)return{path:f,face:d1,left,a,b,r}}if(r>2)return stairPath(R,N,a,b,r-1);return stairPath(R,N,Math.max(1,a-1),Math.max(1,b-1),r)}
-function gen(g,L){const R=rng(g*7919+L*104729+mapSalt*31337);let N,p,decoys,books=0,branchBook=false,wantKey=false,wantBus=false,wantLight=false,keyOnTip=false;
- if(g===1){N=L<7?5:6;p=walkPath(R,N,Math.min(3+Math.floor(L/2)+Math.floor(R()*2),10),.6);decoys=L<3?0:1+Math.min(2,Math.floor(L/4));wantKey=L>=4&&L%2===0;keyOnTip=L>=8}
- else if(g===2){N=L<6?6:7;p=walkPath(R,N,Math.min(6+Math.floor(L/2)+Math.floor(R()*3),15),.5);decoys=2+Math.min(2,Math.floor(L/3));books=1+Math.min(2,Math.floor(L/3));branchBook=L>=3;wantBus=L>=4&&L%3!==0;wantKey=L>=6&&L%3===0;keyOnTip=true}
- else if(g===3){N=L<6?7:8;p=segPath(R,N,3+Math.min(2,Math.floor(L/3)),2,3+Math.min(3,Math.floor(L/2)));decoys=2+Math.min(2,Math.floor(L/4));books=L<3?0:1+Math.floor(R()*2);wantLight=L>=2;wantKey=L>=6&&L%2===0}
- else{N=L<5?7:8;const a=1+Math.floor(R()*Math.min(3,1+Math.floor(L/2))),b=1+Math.floor(R()*Math.min(3,1+Math.floor(L/3)));p=stairPath(R,N,a,b,2+Math.min(2,Math.floor(L/2)));decoys=2+Math.min(2,Math.floor(L/4));books=L<3?0:1;wantKey=L>=6&&L%3===0}
+// every level of a grade gets a different road: regenerate with a new seed if the route was used before
+const CACHE={};
+function sigOf(v){const N=v.N,d=[];for(let i=1;i<v.route.length;i++){const a=v.route[i-1],b=v.route[i];d.push(adj(a,b,N)?'URDL'[DX.findIndex((x,k)=>x===b%N-a%N&&DY[k]===fl(b/N)-fl(a/N))]:'*')}return d.join('')+(v.rel?'f'+v.face:'')+(v.light?'L'+v.route.indexOf(v.light.c)+'.'+v.light.p+'.'+v.light.ph:'')+(v.debug?'X':'')}
+function getLv(g,L){const C=CACHE[g]||(CACHE[g]={list:[],seen:new Set()});
+ while(C.list.length<L){const n=C.list.length+1;let v,s;for(let salt=0;salt<60;salt++){v=gen(g,n,salt);s=sigOf(v);if(!C.seen.has(s))break}C.seen.add(s);C.list.push(v)}
+ const v=C.list[L-1];v.route=v.route;return v}
+function gen(g,L,salt=0){const ci=Math.min(5,fl((L-1)/15)),i=(L-1)%15,ch=CH[g][ci],c=ch.mk(i),R=rng(g*7919+L*104729+salt*31337),N=c.N,sh=c.shape;
+ const p=sh[0]==='walk'?walkPath(R,N,sh[1],sh[2]):sh[0]==='seg'?segPath(R,N,sh[1],sh[2],sh[3]):stairPath(R,N,sh[1],sh[2],sh[3]);
  const path=p.path,key=q=>q[1]*N+q[0],P=path.map(key),walk=new Set(P),blocked=new Set(),start=path[0],end=path[path.length-1];
- const lv={g,L,N,path,walk,start,end,key,face:p.face??1,books:[],keyCell:-1,gate:-1,bus:null,light:null,debug:L>=3&&L%4===3};
- if(wantBus&&path.length>=10){const i=2+Math.floor(R()*(path.length-9)),j=i+3+Math.floor(R()*2);const road=P.slice(i+1,j);road.forEach(c=>{walk.delete(c);blocked.add(c)});lv.bus={A:P[i],B:P[j],road:P.slice(i,j+1)}}
+ const first=DX.findIndex((v,k)=>v===path[1][0]-path[0][0]&&DY[k]===path[1][1]-path[0][1]);
+ const lv={g,L,N,path,walk,start,end,key,ci,i,ch,pal:ch.pal,rel:!!c.rel,face:p.face??(c.rel&&!c.faceFirst?Math.floor(R()*4):first),books:[],keyCell:-1,gate:-1,bus:null,light:null,debug:!!c.debug};
+ if(c.bus&&path.length>=10){const a=2+Math.floor(R()*(path.length-9)),b=a+3+Math.floor(R()*2);const road=P.slice(a+1,b);road.forEach(x=>{walk.delete(x);blocked.add(x)});lv.bus={A:P[a],B:P[b],road:P.slice(a,b+1)}}
  const tips=[];
- for(let i=0,n=0;i<50&&n<decoys;i++){const q=path[1+Math.floor(R()*(path.length-3))];if(!walk.has(key(q))||lv.bus&&key(q)===lv.bus.A)continue;let d=Math.floor(R()*4),c=q,ok=[],len=1+Math.floor(R()*2);
-  for(let j=0;j<len;j++){const nx=[c[0]+DX[d],c[1]+DY[d]],k=key(nx);if(nx[0]<0||nx[1]<0||nx[0]>=N||nx[1]>=N||walk.has(k)||blocked.has(k)||Math.abs(nx[0]-end[0])+Math.abs(nx[1]-end[1])<2)break;ok.push(nx);c=nx}
+ for(let k=0,n=0;k<50&&n<(c.dec||0);k++){const q=path[1+Math.floor(R()*(path.length-3))];if(!q||!walk.has(key(q))||lv.bus&&key(q)===lv.bus.A)continue;let d=Math.floor(R()*4),cc=q,ok=[],len=1+Math.floor(R()*2);
+  for(let j=0;j<len;j++){const nx=[cc[0]+DX[d],cc[1]+DY[d]],kk=key(nx);if(nx[0]<0||nx[1]<0||nx[0]>=N||nx[1]>=N||walk.has(kk)||blocked.has(kk)||Math.abs(nx[0]-end[0])+Math.abs(nx[1]-end[1])<2)break;ok.push(nx);cc=nx}
   if(ok.length){ok.forEach(o=>walk.add(key(o)));tips.push(key(ok[ok.length-1]));n++}}
  const used=new Set([P[0],P[P.length-1]]);if(lv.bus){used.add(lv.bus.A);used.add(lv.bus.B)}
- if(wantKey&&P.length>=5){lv.gate=P[P.length-2];used.add(lv.gate);const before=P.slice(1,-3).filter(c=>walk.has(c)&&!used.has(c));
-  if(keyOnTip&&tips.length)lv.keyCell=tips.shift();else if(before.length)lv.keyCell=before[Math.floor(R()*before.length)];else lv.gate=-1;
-  if(lv.keyCell>=0)used.add(lv.keyCell)}
- const bs=new Set();if(branchBook&&tips.length&&books){bs.add(tips[0]);books--}
- const mid=P.slice(1,-1).filter(c=>walk.has(c)&&!used.has(c));for(let i=0;i<60&&books>0&&mid.length;i++){const q=mid[Math.floor(R()*mid.length)];if(!bs.has(q)){bs.add(q);books--}}
- lv.books=[...bs];bs.forEach(c=>used.add(c));
- if(wantLight){const cands=P.slice(2,-2).filter(c=>walk.has(c)&&!used.has(c));if(cands.length){lv.light={c:cands[Math.floor(R()*cands.length)],p:2+Math.floor(R()*2)};lv.light.ph=Math.floor(R()*lv.light.p*2)}}
- const decor={};for(let i=0;i<N*N;i++)if(!walk.has(i)&&!blocked.has(i)){const r=R();decor[i]=r<.38?'tree':r<.56?'bush':r<.7?'flower':r<.76?'rock':''}lv.decor=decor;
+ if(c.key&&P.length>=5){lv.gate=P[P.length-2];used.add(lv.gate);const before=P.slice(1,-3).filter(x=>walk.has(x)&&!used.has(x));
+  if(c.keyTip&&tips.length)lv.keyCell=tips.shift();else if(before.length)lv.keyCell=before[Math.floor(R()*before.length)];else lv.gate=-1;if(lv.keyCell>=0)used.add(lv.keyCell)}
+ let books=c.books||0;const bs=new Set();if(c.branch&&tips.length&&books){bs.add(tips[0]);books--}
+ const mid=P.slice(1,-1).filter(x=>walk.has(x)&&!used.has(x));for(let k=0;k<60&&books>0&&mid.length;k++){const q=mid[Math.floor(R()*mid.length)];if(!bs.has(q)){bs.add(q);books--}}
+ lv.books=[...bs];bs.forEach(x=>used.add(x));
+ if(c.light){const cands=P.slice(2,-1).filter(x=>walk.has(x)&&!used.has(x));if(cands.length){const lp=c.lp||2+Math.floor(R()*2);lv.light={c:cands[Math.floor(R()*cands.length)],p:lp,ph:Math.floor(R()*lp*2)}}}
+ const decor={};for(let k=0;k<N*N;k++)if(!walk.has(k)&&!blocked.has(k)){const r=R();decor[k]=r<.38?'tree':r<.56?'bush':r<.7?'flower':r<.76?'rock':''}lv.decor=decor;
  lv.route=routeBFS(lv);
  let ref=buildRef(lv,p);if(lv.light&&simulate(lv,ref).res!=='win'){lv.light=null;ref=buildRef(lv,p)}
- lv.ref=ref;lv.opt=count(ref.main)+count(ref.fn);lv.lim=g===1?null:g===4?3:lv.opt+2;lv.limF=g===4?count(ref.fn)+1:null;
- if(lv.debug)lv.start0=mutate(lv,R);return lv}
+ lv.ref=ref;lv.opt=count(ref.main)+count(ref.fn);
+ if(sh[0]==='stair'){lv.lim=3;lv.limF=count(ref.fn)+1}else{lv.lim=c.slack?lv.opt+c.slack:null;lv.limF=null}
+ if(lv.debug)lv.start0=mutate(lv,R);if(!lv.start0)lv.debug=false;
+ lv.guided=i===0&&!lv.debug;lv.preview=lv.debug?i<2:i<5;return lv}
 function adj(a,b,N){return Math.abs(a%N-b%N)+Math.abs(Math.floor(a/N)-Math.floor(b/N))===1}
 function routeBFS(lv){const{N,walk,start,end,books,key,bus,keyCell,gate}=lv,items=[...books];if(keyCell>=0)items.push(keyCell);const full=(1<<items.length)-1,bi=new Map(items.map((b,i)=>[b,i])),kb=keyCell>=0?1<<(items.length-1):0;
  const s0=key(start)*32,prev=new Map([[s0,-1]]),q=[s0];
@@ -250,17 +360,19 @@ function routeBFS(lv){const{N,walk,start,end,books,key,bus,keyCell,gate}=lv,item
   const x=c%N,y=Math.floor(c/N);for(let d=0;d<4;d++){const nx=x+DX[d],ny=y+DY[d];if(nx<0||ny<0||nx>=N||ny>=N)continue;let nc=ny*N+nx;if(!walk.has(nc))continue;if(nc===gate&&!(m&kb))continue;
    if(bus&&nc===bus.A)nc=bus.B;const nm=bi.has(nc)?m|1<<bi.get(nc):m,ns=nc*32+nm;if(!prev.has(ns)){prev.set(ns,s);q.push(ns)}}}
  return lv.path.map(key)}
-function runs(dirs){const out=[];for(const d of dirs){const l=out[out.length-1];if(l&&l.d===d)l.k++;else out.push({d,k:1})}return out.flatMap(r=>r.k>=3?[nd('loop',r.k,[nd(r.d)])]:Array(r.k).fill(0).map(()=>nd(r.d)))}
-function buildRef(lv,p){const{N,route,g}=lv;if(g===4){const fn=[];const seg=k=>k>=3?[nd('loop',k,[nd('F')])]:Array(k).fill(0).map(()=>nd('F'));
-  fn.push(...seg(p.a),nd(p.left?'TL':'TR'),...seg(p.b),nd(p.left?'TR':'TL'));return{main:p.r>=3?[nd('loop',p.r,[nd('call')])]:[nd('call'),nd('call')],fn}}
- const dirs=[];for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i];if(lv.bus&&a===lv.bus.A&&b===lv.bus.B)continue;const dx=b%N-a%N,dy=Math.floor(b/N)-Math.floor(a/N);dirs.push(DN[DX.findIndex((v,k)=>v===dx&&DY[k]===dy)])}
- const main=[];if(lv.light){const k=dirs.findIndex((d,i)=>route[i+1]===lv.light.c)+1;if(k>0){let w=0;while(!green(lv.light,k+w))w++;if(w)main.push(...(w>=3?[nd('loop',w,[nd('W')])]:Array(w).fill(0).map(()=>nd('W'))))}}
- main.push(...(g===3?runs(dirs):dirs.map(d=>nd(d))));return{main,fn:[]}}
-function mutate(lv,R){for(let tr=0;tr<30;tr++){const pr={main:clone(lv.ref.main),fn:clone(lv.ref.fn)},all=[];const walkN=(l,par)=>l.forEach((n,i)=>{all.push({n,l,i});if(n.body)walkN(n.body)});walkN(pr.main);walkN(pr.fn);
+function buildRef(lv,p){const{N,route,pal}=lv,loops=pal.includes('loop'),rep=(k,t)=>loops&&k>=3?[nd('loop',k,[nd(t)])]:Array(k).fill(0).map(()=>nd(t));
+ if(p.r){const fn=[...rep(p.a,'F'),nd(p.left?'TL':'TR'),...rep(p.b,'F'),nd(p.left?'TR':'TL')];return{main:p.r>=3?[nd('loop',p.r,[nd('call')])]:Array(p.r).fill(0).map(()=>nd('call')),fn}}
+ const dirs=[];for(let i=1;i<route.length;i++){const a=route[i-1],b=route[i];if(lv.bus&&a===lv.bus.A&&b===lv.bus.B)continue;const dx=b%N-a%N,dy=Math.floor(b/N)-Math.floor(a/N);dirs.push(DX.findIndex((v,k)=>v===dx&&DY[k]===dy))}
+ const runs=[];for(const d of dirs){const l=runs[runs.length-1];if(l&&l.d===d)l.k++;else runs.push({d,k:1})}
+ const main=[];
+ if(lv.rel){let f=lv.face;for(const r of runs){const df=(r.d-f+4)%4;if(df===1)main.push(nd('TR'));if(df===3)main.push(nd('TL'));if(df===2)main.push(nd('TR'),nd('TR'));f=r.d;main.push(...rep(r.k,'F'))}return{main,fn:[]}}
+ if(lv.light){const k=route.indexOf(lv.light.c);if(k>0){let w=0;while(!green(lv.light,k+w))w++;main.push(...rep(w,'W'))}}
+ for(const r of runs)main.push(...rep(r.k,DN[r.d]));return{main,fn:[]}}
+function mutate(lv,R){for(let tr=0;tr<40;tr++){const pr={main:clone(lv.ref.main),fn:clone(lv.ref.fn)},all=[];const w=l=>l.forEach((n,i)=>{all.push({n,l,i});if(n.body)w(n.body)});w(pr.main);w(pr.fn);
   const pick=all[Math.floor(R()*all.length)],n=pick.n,r=R();
-  if(n.t==='loop'){n.n=Math.max(2,Math.min(9,n.n+(R()<.5?-1:1)))}
+  if(n.t==='loop')n.n=Math.max(2,Math.min(9,n.n+(R()<.5?-1:1)));
   else if(DIR[n.t]!==undefined){if(r<.75)n.t=DN[(DIR[n.t]+1+Math.floor(R()*3))%4];else if(pick.l.length>1)pick.l.splice(pick.i,1)}
-  else if(n.t==='TL'||n.t==='TR')n.t=n.t==='TL'?'TR':'TL';else if(n.t==='F')n.t=R()<.5?'TL':'TR';else if(n.t==='W')n.t=DN[Math.floor(R()*4)];else continue;
+  else if(n.t==='TL'||n.t==='TR')n.t=n.t==='TL'?'TR':'TL';else if(n.t==='F'){if(pick.l.length>1&&r<.4)pick.l.splice(pick.i,1);else n.t=R()<.5?'TL':'TR'}else if(n.t==='W')n.t=DN[Math.floor(R()*4)];else continue;
   if(simulate(lv,pr).res!=='win')return pr}return null}
 
 // ---------- simulation ----------
@@ -278,16 +390,17 @@ function simulate(lv,pr){const N=lv.N,acts=flatten(pr.main,pr.fn,[],[],0),fr=[];
   if(lv.light&&c===lv.light.c&&!green(lv.light,tk)){fr.push({...base,f,ev:'bump',tx:nx,ty:ny,kind:'car'});res='red';break}
   x=nx;y=ny;const ev=[];if(lv.books.includes(c)&&!got.has(c)){got.add(c);ev.push('book')}if(c===lv.keyCell&&!hasKey){hasKey=true;ev.push('key')}
   fr.push({...base,x,y,f,ev:'move',items:ev,c});
-  if(lv.bus&&c===lv.bus.A){x=lv.bus.B%N;y=Math.floor(lv.bus.B/N);fr.push({...base,x,y,f,ev:'ride'})}
- }
- if(res==='end'&&x===lv.end[0]&&y===lv.end[1])res=got.size===lv.books.length?'win':'books';return{fr,res,passed:passed&&res!=='win'}}
+  if(lv.bus&&c===lv.bus.A){x=lv.bus.B%N;y=Math.floor(lv.bus.B/N);fr.push({...base,x,y,f,ev:'ride'})}}
+ if(res==='end'&&x===lv.end[0]&&y===lv.end[1])res=got.size===lv.books.length?'win':'books';return{fr,res,passed:passed&&res!=='win',x,y,f}}
 
 // ---------- drawing ----------
 const ARW='<svg viewBox="0 0 30 30"><path d="M15 4 26 16h-7v10h-8V16H4z" fill="currentColor"/></svg>',rot=d=>`<span style="display:grid;transform:rotate(${d}deg)">${ARW}</span>`;
 const icon={U:rot(0),R:rot(90),D:rot(180),L:rot(270),F:ARW,TL:'<svg viewBox="0 0 30 30"><path d="M22 26V14a4 4 0 0 0-4-4H11V4L2 12l9 8v-6h7v12z" fill="currentColor"/></svg>',TR:'<svg viewBox="0 0 30 30"><path d="M8 26V14a4 4 0 0 1 4-4h7V4l9 8-9 8v-6h-7v12z" fill="currentColor"/></svg>',
  loop:'<svg viewBox="0 0 30 30"><path d="M15 5a10 10 0 1 0 10 10h-4a6 6 0 1 1-6-6v4l7-6-7-6z" fill="currentColor"/></svg>',call:'<b style="font-size:26px;line-height:1">F</b>',
  W:'<svg viewBox="0 0 30 30"><path d="M8 3h14v3c0 4-4 6-5 9 1 3 5 5 5 9v3H8v-3c0-4 4-6 5-9-1-3-5-5-5-9z" fill="currentColor"/><path d="M11 25h8c0-2-2-4-4-5-2 1-4 3-4 5z" fill="#ffffffaa"/></svg>'};
-const cls=k=>k==='loop'?'t-loop':k==='call'?'t-call':k==='W'?'t-wait':k==='TL'||k==='TR'?'t-turn':'t-mv';
+const cls=k=>k==='loop'?'t-loop':k==='call'?'t-call':k==='W'?'t-wait':k==='TL'?'t-turnL':k==='TR'?'t-turnR':'t-mv';
+const lab=k=>k==='TL'?`<small>${t('sol')}</small>`:k==='TR'?`<small>${t('sag')}</small>`:'';
+const GL='#f08a24',GR='#4babd1';
 const DEFS=`<defs>
 <g id="tree"><ellipse cx="50" cy="84" rx="26" ry="7" fill="#0003"/><rect x="45" y="56" width="10" height="28" rx="4" fill="#8a5a33"/><circle cx="50" cy="44" r="27" fill="#3b9a4a"/><circle cx="40" cy="36" r="14" fill="#55b85e"/><circle cx="60" cy="52" r="10" fill="#2f8640"/></g>
 <g id="bush"><ellipse cx="50" cy="74" rx="26" ry="6" fill="#0003"/><circle cx="38" cy="60" r="15" fill="#3f9e4c"/><circle cx="60" cy="58" r="17" fill="#4aac55"/><circle cx="56" cy="52" r="6" fill="#6cc673"/></g>
@@ -299,18 +412,30 @@ const DEFS=`<defs>
 <g id="stop"><rect x="74" y="20" width="5" height="64" rx="2" fill="#5b6b7a"/><rect x="62" y="10" width="30" height="24" rx="6" fill="#eba529"/><rect x="68" y="15" width="18" height="10" rx="2" fill="#0c2840"/><circle cx="71" cy="29" r="2.5" fill="#0c2840"/><circle cx="83" cy="29" r="2.5" fill="#0c2840"/></g>
 <g id="bus"><ellipse cx="50" cy="84" rx="34" ry="6" fill="#0003"/><rect x="14" y="34" width="72" height="44" rx="10" fill="#eba529"/><rect x="14" y="62" width="72" height="5" fill="#0c2840"/><g fill="#bfe8f7"><rect x="20" y="40" width="14" height="14" rx="3"/><rect x="38" y="40" width="14" height="14" rx="3"/><rect x="56" y="40" width="14" height="14" rx="3"/><rect x="73" y="40" width="9" height="18" rx="3"/></g><circle cx="30" cy="80" r="7" fill="#26313a"/><circle cx="70" cy="80" r="7" fill="#26313a"/></g>
 </defs>`;
-let lv,prog={main:[],fn:[]},target='main',running=false,fast=false,hintUsed=false;
+const SKIN='#f2c9a0',HAIR='#3b2516',NAVY='#0d497d',GOLD='#eba529';
+const HERO=`<g id="hero"><g id="facing"><path d="M50 98l-10-10h20z" fill="${GOLD}" stroke="#fff" stroke-width="2"/></g><g id="heroBody"><ellipse cx="50" cy="88" rx="22" ry="6" fill="#0003"/>
+<g id="vFront"><ellipse cx="41" cy="86" rx="7" ry="4" fill="#26313a"/><ellipse cx="59" cy="86" rx="7" ry="4" fill="#26313a"/><rect x="30" y="50" width="40" height="34" rx="12" fill="${NAVY}"/><rect x="35" y="52" width="5" height="24" rx="2" fill="${GOLD}"/><rect x="60" y="52" width="5" height="24" rx="2" fill="${GOLD}"/><rect x="44" y="52" width="12" height="10" rx="2" fill="#fff"/>
+ <circle cx="26" cy="72" r="8" fill="${GR}" stroke="#fff" stroke-width="2"/><circle cx="74" cy="72" r="8" fill="${GL}" stroke="#fff" stroke-width="2"/>
+ <circle cx="50" cy="36" r="18" fill="${SKIN}"/><path d="M32 34q2-20 18-20 16 0 18 20-8-8-18-8t-18 8z" fill="${HAIR}"/><g id="eyes"><circle cx="43" cy="38" r="2.6" fill="#1b1b1b"/><circle cx="57" cy="38" r="2.6" fill="#1b1b1b"/></g><g id="xeyes" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"><path d="M40 35l6 6m0-6-6 6M54 35l6 6m0-6-6 6"/></g><path d="M45 45q5 4 10 0" stroke="#a1543a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+<g id="vBack"><ellipse cx="41" cy="86" rx="7" ry="4" fill="#26313a"/><ellipse cx="59" cy="86" rx="7" ry="4" fill="#26313a"/><rect x="30" y="50" width="40" height="34" rx="12" fill="${NAVY}"/><rect x="33" y="48" width="34" height="32" rx="9" fill="${GOLD}"/><rect x="37" y="56" width="26" height="12" rx="5" fill="#c48a1c"/>
+ <circle cx="26" cy="72" r="8" fill="${GL}" stroke="#fff" stroke-width="2"/><circle cx="74" cy="72" r="8" fill="${GR}" stroke="#fff" stroke-width="2"/>
+ <circle cx="32" cy="38" r="4" fill="${SKIN}"/><circle cx="68" cy="38" r="4" fill="${SKIN}"/><circle cx="50" cy="35" r="18" fill="${HAIR}"/><path d="M38 26q12-8 24 0" stroke="#5a3a24" stroke-width="3" fill="none"/></g>
+<g id="vSide"><ellipse cx="44" cy="86" rx="8" ry="4" fill="#26313a"/><ellipse cx="60" cy="85" rx="8" ry="4" fill="#26313a"/><rect x="24" y="50" width="16" height="28" rx="6" fill="${GOLD}"/><rect x="36" y="50" width="30" height="34" rx="12" fill="${NAVY}"/>
+ <circle class="gside" cx="60" cy="72" r="8" stroke="#fff" stroke-width="2"/>
+ <circle cx="49" cy="35" r="18" fill="${HAIR}"/><circle cx="55" cy="39" r="14.5" fill="${SKIN}"/><path d="M40 26q10-10 26-2-6 6-14 4-8-1-12-2z" fill="${HAIR}"/><circle cx="46" cy="40" r="4" fill="#e7b88e"/><circle cx="62" cy="38" r="2.6" fill="#1b1b1b"/><circle cx="69.5" cy="42" r="3" fill="#e0a87c"/><path d="M60 46q4 3 7 0" stroke="#a1543a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+</g><g id="dizzy"><g class="orb">${[0,120,240].map(a=>`<path transform="rotate(${a} 50 12) translate(68 6)" d="M6 0l1.8 4 4.2.4-3.2 2.8 1 4.2L6 9.2 2.2 11.4l1-4.2L0 4.4 4.2 4z" fill="${GOLD}"/>`).join('')}</g></g><g id="excl"><circle cx="80" cy="12" r="12" fill="#fff" stroke="#e2574c" stroke-width="3"/><rect x="78" y="4" width="4" height="10" rx="2" fill="#e2574c"/><circle cx="80" cy="18" r="2.3" fill="#e2574c"/></g><use id="heroBus" href="#bus"/></g><g id="fx"></g>`;
+let lv,prog={main:[],fn:[]},target='main',running=false,fast=false,helpUsed=false,preview=false,exec=null;
 const xy=c=>[c%lv.N*100,Math.floor(c/lv.N)*100];
 function drawBoard(){const{N,walk,decor,start,end,books}=lv,W=N*100;let h=DEFS+`<rect width="${W}" height="${W}" class="grass"/>`;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++)if((x+y)%2)h+=`<rect x="${x*100}" y="${y*100}" width="100" height="100" class="grass2"/>`;
- if(lv.bus)lv.bus.road.forEach((c,i)=>{const[x,y]=xy(c);h+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#6b7680"/><rect x="${x+40}" y="${y+46}" width="20" height="8" rx="3" fill="#fff" opacity=".8"/>`});
+ if(lv.bus)lv.bus.road.forEach(c=>{const[x,y]=xy(c);h+=`<rect x="${x}" y="${y}" width="100" height="100" fill="#6b7680"/><rect x="${x+40}" y="${y+46}" width="20" height="8" rx="3" fill="#fff" opacity=".8"/>`});
  for(let i=0;i<N*N;i++)if(walk.has(i)){const[x,y]=xy(i);h+=`<rect x="${x+5}" y="${y+9}" width="90" height="90" rx="16" class="paveEdge"/><rect x="${x+5}" y="${y+5}" width="90" height="88" rx="16" class="pave"/>`}
  if(lv.light){const[x,y]=xy(lv.light.c);for(let i=0;i<5;i++)h+=`<rect x="${x+14+i*15}" y="${y+16}" width="9" height="70" rx="3" fill="#fff" opacity=".95"/>`;
   h+=`<rect x="${x+82}" y="${y+18}" width="5" height="70" fill="#26313a"/><rect x="${x+73}" y="${y-8}" width="23" height="40" rx="7" fill="#26313a"/><circle id="lampR" cx="${x+84.5}" cy="${y+3}" r="7"/><circle id="lampG" cx="${x+84.5}" cy="${y+20}" r="7"/>`}
  lv.route.forEach((c,i)=>{if(i){const[x,y]=xy(c);h+=`<circle class="trail" cx="${x+50}" cy="${y+50}" r="9"/>`}});
  for(let i=0;i<N*N;i++)if(decor[i]){const[x,y]=xy(i);h+=`<use href="#${decor[i]}" x="${x}" y="${y}"/>`}
  h+=`<use href="#home" x="${start[0]*100}" y="${start[1]*100}" opacity=".35"/>`;
- if(lv.bus){[lv.bus.A,lv.bus.B].forEach(c=>{const[x,y]=xy(c);h+=`<use href="#stop" x="${x}" y="${y}"/>`})}
+ if(lv.bus)[lv.bus.A,lv.bus.B].forEach(c=>{const[x,y]=xy(c);h+=`<use href="#stop" x="${x}" y="${y}"/>`});
  if(lv.gate>=0){const[x,y]=xy(lv.gate);h+=`<g id="gateG"><rect x="${x+8}" y="${y+20}" width="10" height="70" rx="3" fill="#8a5a33"/><rect x="${x+82}" y="${y+20}" width="10" height="70" rx="3" fill="#8a5a33"/><g class="bars">${[0,1,2,3,4].map(i=>`<rect x="${x+24+i*12}" y="${y+26}" width="6" height="60" rx="2" fill="#eba529"/>`).join('')}<rect x="${x+18}" y="${y+40}" width="64" height="7" fill="#c48a1c"/><rect x="${x+41}" y="${y+50}" width="18" height="16" rx="3" fill="#0c2840"/><path d="M44 50v-6a6 6 0 0 1 12 0v6" transform="translate(${x} ${y})" stroke="#0c2840" stroke-width="4" fill="none"/></g></g>`}
  if(lv.keyCell>=0){const[x,y]=xy(lv.keyCell);h+=`<g class="book" id="it${lv.keyCell}"><use href="#key" x="${x}" y="${y}"/></g>`}
  books.forEach(b=>{const[x,y]=xy(b);h+=`<g class="book" id="it${b}"><use href="#book" x="${x}" y="${y}"/></g>`});
@@ -318,9 +443,7 @@ function drawBoard(){const{N,walk,decor,start,end,books}=lv,W=N*100;let h=DEFS+`
  h+=`<g transform="translate(${ex-10} ${ey-22})"><ellipse cx="60" cy="118" rx="52" ry="8" fill="#0003"/><rect x="14" y="52" width="92" height="64" rx="6" fill="#fff"/><rect x="14" y="52" width="92" height="10" fill="#4babd1"/><path d="M6 56 60 22l54 34z" fill="#0d497d"/>
  <rect x="50" y="84" width="20" height="32" rx="4" fill="#eba529"/><g fill="#4babd1"><rect x="22" y="70" width="18" height="14" rx="3"/><rect x="80" y="70" width="18" height="14" rx="3"/><rect x="22" y="92" width="18" height="14" rx="3"/><rect x="80" y="92" width="18" height="14" rx="3"/></g>
  <circle cx="60" cy="44" r="11" fill="#fff"/><image href="logo.png" x="50" y="37" width="20" height="13"/><rect x="58" y="0" width="3" height="26" fill="#0d497d"/><path d="M61 2h18l-5 6 5 6H61z" fill="#eba529"/></g>`;
- h+=`<g id="hero"><g id="facing"><path d="M50 92l-9-9h18z" fill="#eba529"/></g><g id="heroBody"><ellipse cx="50" cy="86" rx="20" ry="6" fill="#0003"/>
- <ellipse cx="41" cy="86" rx="7" ry="4" fill="#26313a"/><ellipse cx="59" cy="86" rx="7" ry="4" fill="#26313a"/><rect x="30" y="50" width="40" height="34" rx="12" fill="#0d497d"/><rect x="26" y="52" width="12" height="24" rx="5" fill="#eba529"/><rect x="62" y="52" width="12" height="24" rx="5" fill="#eba529"/><rect x="44" y="52" width="12" height="10" rx="2" fill="#fff"/>
- <circle cx="50" cy="36" r="18" fill="#f2c9a0"/><path d="M32 34q2-20 18-20 16 0 18 20-8-8-18-8t-18 8z" fill="#3b2516"/><g id="eyes"><circle cx="43" cy="38" r="2.6" fill="#1b1b1b"/><circle cx="57" cy="38" r="2.6" fill="#1b1b1b"/></g><g id="xeyes" stroke="#1b1b1b" stroke-width="2.4" stroke-linecap="round"><path d="M40 35l6 6m0-6-6 6M54 35l6 6m0-6-6 6"/></g><path d="M45 45q5 4 10 0" stroke="#a1543a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><g id="dizzy"><g class="orb">${[0,120,240].map(a=>`<path transform="rotate(${a} 50 12) translate(68 6)" d="M6 0l1.8 4 4.2.4-3.2 2.8 1 4.2L6 9.2 2.2 11.4l1-4.2L0 4.4 4.2 4z" fill="#eba529"/>`).join("")}</g></g><g id="excl"><circle cx="80" cy="12" r="12" fill="#fff" stroke="#e2574c" stroke-width="3"/><rect x="78" y="4" width="4" height="10" rx="2" fill="#e2574c"/><circle cx="80" cy="18" r="2.3" fill="#e2574c"/></g><use id="heroBus" href="#bus"/></g><g id="fx"></g>`;
+ h+=`<g id="ghost"></g>`+HERO;
  const svg=$('svg');svg.setAttribute('viewBox',`0 0 ${W} ${W}`);svg.innerHTML=h;lightBar();setLamp(0)}
 function setLamp(tk){if(!lv.light)return;const gr=green(lv.light,Math.max(tk,1));$('lampG').setAttribute('fill',gr?'#2fbf6b':'#1d3b2a');$('lampR').setAttribute('fill',gr?'#4a2424':'#e2574c');
  document.querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('now',i+1===tk))}
@@ -328,8 +451,17 @@ function lightBar(){const b=$('lightBar');if(!lv.light){b.hidden=true;return}b.h
  b.innerHTML=`<span>${t('light')}</span>`+Array.from({length:16},(_,i)=>`<i class="pip ${green(lv.light,i+1)?'g':'r'}">${i+1}</i>`).join('')}
 let hero={x:0,y:0,f:1};
 function placeHero(instant){const g=$('hero');if(!g)return;if(instant){g.style.transition='none';requestAnimationFrame(()=>g.style.transition='')}
- g.classList.toggle('fast',fast);g.style.transform=`translate(${hero.x*100}px,${hero.y*100}px)`;$('facing').style.transform=`rotate(${(hero.f+2)*90}deg)`}
-function resetHero(){hero={x:lv.start[0],y:lv.start[1],f:lv.face};$('hero')?.classList.remove('fall','sink','dive','jump','dizzy','bump');if($('fx'))$('fx').innerHTML='';document.querySelectorAll('.book.got').forEach(b=>b.classList.remove('got'));$('gateG')?.classList.remove('open');$('hero')?.classList.remove('riding');setLamp(0);placeHero(true)}
+ g.classList.toggle('fast',fast);g.classList.remove('f0','f1','f2','f3');g.classList.add('f'+hero.f);g.style.transform=`translate(${hero.x*100}px,${hero.y*100}px)`;$('facing').style.transform=`rotate(${(hero.f+2)*90}deg)`}
+function resetHero(){hero={x:lv.start[0],y:lv.start[1],f:lv.face};exec=null;$('hero')?.classList.remove('fall','sink','dive','jump','dizzy','bump','riding');if($('fx'))$('fx').innerHTML='';document.querySelectorAll('.book.got').forEach(b=>b.classList.remove('got'));$('gateG')?.classList.remove('open');document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));setLamp(0);placeHero(true)}
+// live preview: dotted footprints of where the program goes
+function drawPreview(){const g=$('ghost');if(!g)return;if(!preview||!count(prog.main)){g.innerHTML='';return}
+ const s=simulate(lv,prog),pts=[[lv.start[0],lv.start[1]]];s.fr.forEach(f=>{if(f.ev==='move'||f.ev==='ride')pts.push([f.x,f.y])});
+ let h=pts.slice(1).map(([x,y],i)=>`<circle cx="${x*100+50}" cy="${y*100+50}" r="${i===pts.length-2?0:8}" class="pv"/>`).join('');
+ h=`<polyline points="${pts.map(([x,y])=>`${x*100+50},${y*100+50}`).join(' ')}" class="pvl"/>`+h;
+ const last=s.fr[s.fr.length-1];
+ if(last&&last.ev==='bump')h+=`<g transform="translate(${last.tx*100+50} ${last.ty*100+50})"><circle r="22" fill="#e2574c" opacity=".9"/><path d="M-9-9 9 9M9-9-9 9" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
+ else{const ff=s.f;h+=`<g transform="translate(${s.x*100+50} ${s.y*100+50}) rotate(${ff*90})"><circle r="24" fill="#fff" opacity=".85"/><path d="M0-17 13 2H5v13h-10V2h-8z" fill="${s.res==='win'?'#2fbf6b':NAVY}"/></g>`}
+ g.innerHTML=h}
 
 // ---------- program editing ----------
 const find=(list,id)=>{for(const n of list){if(n.id===id)return n;if(n.body){const r=find(n.body,id);if(r)return r}}return null};
@@ -339,13 +471,13 @@ function removeId(list,id){const i=list.findIndex(n=>n.id===id);if(i>=0){list.sp
 const limitOf=r=>r==='fn'?lv.limF:lv.lim;
 function add(type){if(running)return;const r=rootOf(target);if(type==='call'&&r==='fn'){say(t('fnRec'),'bad');S('error');return}
  const L=limitOf(r);if(L&&count(prog[r])>=L){say(t('limit'),'bad');S('error');$(r==='fn'?'cntFn':'cntMain').animate([{transform:'scale(1.3)'},{transform:'scale(1)'}],300);return}
- const n=type==='loop'?nd('loop',3,[]):nd(type);listOf(target).push(n);if(type==='loop')target=String(n.id);S(type==='loop'?'drop':'add');say('');renderProg()}
+ const n=type==='loop'?nd('loop',type==='loop'&&lv.guided?nextLoopN():3,[]):nd(type);listOf(target).push(n);if(type==='loop')target=String(n.id);S(type==='loop'?'drop':'add');say('');renderProg()}
 function progHTML(list){return list.map(n=>n.t==='loop'?`<div class="loop" data-id="${n.id}"><div class="lh">${icon.loop.replace('<svg','<svg width="22" height="22"')}<span>${t('repeat')}</span><button data-act="dec" data-id="${n.id}" aria-label="−">−</button><b>${n.n}</b><button data-act="inc" data-id="${n.id}" aria-label="+">+</button><button class="x" data-act="rm" data-id="${n.id}" aria-label="Delete">×</button></div><div class="lb${target==n.id?' sel':''}" data-act="sel" data-id="${n.id}">${progHTML(n.body)}</div></div>`
- :`<button class="blk ${cls(n.t)}" data-act="rm" data-id="${n.id}" aria-label="${n.t}">${icon[n.t]}</button>`).join('')}
+ :`<button class="blk ${cls(n.t)}" data-act="rm" data-id="${n.id}" aria-label="${n.t}">${icon[n.t]}${lab(n.t)}</button>`).join('')}
 function renderProg(){$('progMain').innerHTML=progHTML(prog.main);$('progFn').innerHTML=progHTML(prog.fn);
  $('progMain').classList.toggle('sel',target==='main');$('progFn').classList.toggle('sel',target==='fn');
  const cm=count(prog.main),cf=count(prog.fn);$('cntMain').textContent=lv.lim?`${cm} / ${lv.lim}`:`${cm}`;$('cntMain').classList.toggle('full',!!lv.lim&&cm>=lv.lim);
- $('cntFn').textContent=`${cf} / ${lv.limF}`;$('cntFn').classList.toggle('full',cf>=lv.limF)}
+ $('cntFn').textContent=`${cf} / ${lv.limF}`;$('cntFn').classList.toggle('full',cf>=lv.limF);drawPreview();guide()}
 function onProg(e){if(running)return;const el=e.target.closest('[data-act]'),box=e.currentTarget;
  if(!el||el===box){target=box.dataset.root;renderProg();S('select');return}
  const id=+el.dataset.id,a=el.dataset.act,n=find(prog[box.dataset.root],id);
@@ -354,64 +486,109 @@ function onProg(e){if(running)return;const el=e.target.closest('[data-act]'),box
  renderProg()}
 $('progMain').addEventListener('click',onProg);$('progFn').addEventListener('click',onProg);
 
+// ---------- guided levels: model program + glowing next block ----------
+function ghostHTML(list,toks,base){let i=base.v;return list.map(n=>{const k=i++;if(n.t==='loop'){const inner=ghostHTML(n.body,toks,{v:i});i+=tok(n.body).length;const e=i++;return `<div class="loop gh" data-ti="${k}" data-te="${e}"><div class="lh">${icon.loop.replace('<svg','<svg width="20" height="20"')}<span>${t('repeat')}</span><b>${n.n}</b></div><div class="lb">${inner}</div></div>`}
+ return `<span class="blk ${cls(n.t)} gh" data-ti="${k}">${icon[n.t]}${lab(n.t)}</span>`}).join('')}
+function match(a,b){let k=0;while(k<a.length&&k<b.length&&a[k]===b[k])k++;return k}
+function nextLoopN(){const r=rootOf(target),want=tok(lv.ref[r]),m=match(tok(prog[r]),want);return want[m]&&want[m][0]==='L'?+want[m].slice(1):3}
+function guide(){document.querySelectorAll('.glow').forEach(e=>e.classList.remove('glow'));const box=$('modelBox');if(!lv.guided){box.hidden=true;return}box.hidden=false;
+ const parts=[['main',t('prog')],['fn',t('modelFn')]].filter(([r])=>lv.ref[r].length);let tip='',done=true;
+ $('model').innerHTML=parts.map(([r,name])=>`<div class="mrow" data-r="${r}">${parts.length>1?`<em>${name}</em>`:''}<div class="mprog">${ghostHTML(lv.ref[r],tok(lv.ref[r]),{v:0})}</div></div>`).join('');
+ for(const[r]of parts){const want=tok(lv.ref[r]),have=tok(prog[r]),m=match(have,want),row=document.querySelector(`.mrow[data-r="${r}"]`);
+  row.querySelectorAll('[data-ti]').forEach(e=>{if(+e.dataset.ti<m)e.classList.add('ok')});
+  if(!done)continue;if(have.slice(m).some(x=>x!=='E')){tip=t('extra');$('undoB').classList.add('glow');done=false;continue}
+  if(m>=want.length)continue;done=false;const nx=want[m];
+  const el=row.querySelector(`[data-ti="${m}"]`)||row.querySelector(`[data-te="${m}"]`);el&&el.classList.add('nx');
+  const tgtRoot=rootOf(target);
+  if(tgtRoot!==r){$(r==='fn'?'progFn':'progMain').classList.add('glow');tip=r==='fn'?t('goFn'):t('exitLoop');continue}
+  if(nx==='E'){const inLoop=target!=='main'&&target!=='fn';if(inLoop){$(r==='fn'?'progFn':'progMain').classList.add('glow');tip=r==='fn'?t('goFn'):t('exitLoop')}continue}
+  // a loop whose count is wrong: glow its +/-
+  const k=nx[0]==='L'?'loop':nx;document.querySelector(`#pal [data-k="${k}"]`)?.classList.add('glow')}
+ $('modelTip').textContent=tip}
+
+// ---------- intro cards ----------
+function introVis(id){const B=k=>`<span class="blk ${cls(k)}">${icon[k]}${lab(k)}</span>`,eq='<b class="eq">=</b>',L=(n,k)=>`<span class="miniLoop">${icon.loop.replace('<svg','<svg width="18" height="18"')} ${n}<span class="blk ${cls(k)}">${icon[k]}</span></span>`;
+ const pips=n=>Array.from({length:8},(_,i)=>`<i class="pip ${fl(i/2)%2?'r':'g'}">${i+1}</i>`).join('');
+ const hero=f=>`<svg viewBox="0 0 100 100" width="92" height="92"><defs></defs>${HERO.replace('id="hero"',`class="f${f}" id="heroDemo${f}"`).replace(/ id="(heroBody|vFront|vBack|vSide|eyes|xeyes|dizzy|excl|heroBus|facing|fx)"/g,' class="$1"')}</svg>`;
+ return({arrows:B('R')+B('R')+B('D'),corner:B('R')+B('R')+B('D')+B('D'),winding:B('U')+B('R')+B('U')+B('L'),key:'<svg viewBox="0 0 100 100" width="70"><use href="#key"/></svg><b class="eq">→</b><svg viewBox="0 0 100 100" width="70"><rect x="8" y="20" width="10" height="70" fill="#8a5a33"/><rect x="82" y="20" width="10" height="70" fill="#8a5a33"/><rect x="18" y="40" width="64" height="7" fill="#c48a1c" opacity=".4"/></svg>',
+  long:B('R')+B('R')+B('R')+B('D')+B('D')+B('L'),debug:B('R')+'<span class="blk t-mv bad">'+icon.U+'</span>'+B('R'),books:B('R')+'<svg viewBox="0 0 100 100" width="64"><use href="#book"/></svg>'+B('R'),branch:B('U')+B('D')+B('R'),limit:'<span class="cnt big2">6 / 7</span>',
+  bus:'<svg viewBox="0 0 100 100" width="70"><use href="#stop"/></svg><b class="eq">→</b><svg viewBox="0 0 100 100" width="90"><use href="#bus"/></svg>',mix2:B('R')+B('U')+B('R'),
+  loop:B('R')+B('R')+B('R')+B('R')+eq+L(4,'R'),loop2:L(3,'R')+L(3,'D'),light:`<div class="lightbar demo">${pips()}</div>`+B('W'),light2:L(3,'W')+L(4,'R'),mix3:L(3,'R')+B('U'),
+  turn:`<div class="turnDemo">${hero(2)}<div>${B('TL')}${B('TR')}</div>${hero(0)}</div>`,turn2:B('TR')+L(3,'F'),fn:`<span class="fnBox">${B('F')}${B('TL')}${B('F')}${B('TR')}</span>${eq}${B('call')}`,stairs:B('call')+B('call')+B('call'),fnloop:L(3,'call')})[id]||''}
+function showIntro(){const ch=lv.ch,I=IDEA[ch.id],k=li(st);
+ $('inChap').textContent=`${t('newIdea')} · ${lv.g}. ${t('grade')} · ${t('chapter')} ${lv.ci+1}`;$('inT').textContent=I[k];$('inP').innerHTML=I[2+k];$('inVis').innerHTML=introVis(ch.id);$('inGo').textContent=t('start');
+ $('intro').classList.add('show');S('open')}
+$('inGo').addEventListener('click',()=>{$('intro').classList.remove('show');S('close')});
+
 // ---------- UI ----------
-function palette(){const g=st.g,items=g===4?['F','TL','TR','loop','call']:g===3?['U','D','L','R','loop','W']:['U','D','L','R'];
- $('pal').innerHTML=items.map(k=>`<button class="blk ${cls(k)}" data-k="${k}" data-sfx="none" aria-label="${k}">${icon[k]}</button>`).join('')}
+function palette(){$('pal').innerHTML=lv.pal.map(k=>`<button class="blk ${cls(k)}" data-k="${k}" data-sfx="none" aria-label="${k}">${icon[k]}${lab(k)}</button>`).join('')}
 $('pal').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)add(b.dataset.k)});
 function say(s,c){const m=$('msg');m.textContent=s;m.className='msg'+(c?' '+c:'')}
 function texts(){document.documentElement.lang=st.lang;$('tTitle').textContent=t('title');$('tSub').textContent=t('sub');$('langBtn').textContent=st.lang==='tr'?'EN':'TR';
  $('bigBtn').setAttribute('aria-label',t('big'));$('bigBtn').setAttribute('aria-pressed',st.big);document.body.classList.toggle('bigui',st.big);
  $('grades').innerHTML=[1,2,3,4].map(g=>`<button aria-pressed="${g===st.g}" data-g="${g}" data-sfx="none">${g}. ${t('grade')}</button>`).join('');
- $('runB').textContent=t('run');$('undoB').textContent=t('undo');$('clearB').textContent=t('clear');$('hintB').textContent=t('hint');$('resetB').textContent=t('reset');$('mapBtn').textContent=t('newMap');
- $('speedB').textContent=`${t('speed')}: ${fast?'2×':'1×'}`;$('palT').textContent=t('pal');$('progT').textContent=t('prog');$('fnT').textContent=t('fn')+' (F)';
+ $('runB').textContent=t('run');$('stepB').textContent=t('step');$('undoB').textContent=t('undo');$('clearB').textContent=t('clear');$('hintB').textContent=t('hint');$('resetB').textContent=t('reset');$('mapBtn').textContent=t('newMap');
+ $('speedB').textContent=`${t('speed')}: ${fast?'2×':'1×'}`;$('prevB').textContent=preview?t('prevOn'):t('prevOff');$('prevB').setAttribute('aria-pressed',preview);
+ $('palT').textContent=t('pal');$('progT').textContent=t('prog');$('fnT').textContent=t('fn')+' (F)';$('modelT').textContent=t('model');
  $('progMain').dataset.empty=$('progFn').dataset.empty=t('empty');
- const extra=[lv.debug&&lv.start0?t('debug'):'',lv.gate>=0?t('fKey'):'',lv.bus?t('fBus'):'',lv.light?t('fLight'):''].filter(Boolean);
- $('mission').innerHTML=t('m'+st.g)+extra.map(x=>`<p>${x}</p>`).join('');$('legend').textContent=t(st.g===4?'leg4':st.g===3?'leg3':'leg1');
+ const I=IDEA[lv.ch.id],k=li(st),extra=[lv.gate>=0&&lv.ch.id!=='key'?t('fKey'):'',lv.bus&&lv.ch.id!=='bus'?t('fBus'):'',lv.light&&!lv.ch.id.startsWith('light')?t('fLight'):''].filter(Boolean);
+ $('mission').innerHTML=`<div class="mh"><b>${t('chapter')} ${lv.ci+1} · ${I[k]}</b><button class="chip qbtn" id="infoB" data-sfx="none" aria-label="${t('again2')}">?</button></div><div>${I[2+k]}</div>`+extra.map(x=>`<p>${x}</p>`).join('');
+ $('infoB').onclick=showIntro;
+ $('legend').textContent=t(lv.pal.includes('F')?'leg4':lv.pal.includes('loop')?'leg3':'leg1');
  $('againB').textContent=t('again');$('nextB').textContent=t('next');
- const L=st.lvl[st.g],sk=st.stars[st.g+'-'+L];$('lvlTxt').innerHTML=`${st.g}. ${t('grade')} · ${t('level')} ${L}${lv.debug&&lv.start0?` <em class="tag">${t('dbg')}</em>`:''}<span>${sk?'★'.repeat(sk)+'☆'.repeat(3-sk):'☆☆☆'}</span>`;
+ const L=st.lvl[st.g],sk=st.stars[st.g+'-'+L];$('lvlTxt').innerHTML=`${st.g}. ${t('grade')} · ${t('level')} ${L}${lv.debug?` <em class="tag">${t('dbg')}</em>`:''}<span>${sk?'★'.repeat(sk)+'☆'.repeat(3-sk):'☆☆☆'}</span>`;
  $('prevL').disabled=L<=1;$('nextL').disabled=L>=Math.min(st.max[st.g],MAXL);if(lv.light)lightBar();renderProg()}
-function load(){lv=gen(st.g,st.lvl[st.g]);prog=lv.debug&&lv.start0?{main:clone(lv.start0.main),fn:clone(lv.start0.fn)}:{main:[],fn:[]};target='main';hintUsed=false;
- $('fnBox').hidden=st.g!==4;palette();drawBoard();resetHero();texts();say('');$('win').classList.remove('show')}
+function load(){lv=getLv(st.g,st.lvl[st.g]);prog=lv.debug?{main:clone(lv.start0.main),fn:clone(lv.start0.fn)}:{main:[],fn:[]};target='main';helpUsed=false;preview=lv.preview;
+ $('fnBox').hidden=!lv.pal.includes('call');palette();drawBoard();resetHero();texts();say('');$('win').classList.remove('show');
+ const sk=st.g+'-'+lv.ci;if(lv.i===0&&!st.seen[sk]){st.seen[sk]=1;save();showIntro()}}
 const busy=()=>running;
-$('grades').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||busy())return;st.g=+b.dataset.g;mapSalt=0;save();S('tab');load();openMap()});
-$('langBtn').addEventListener('click',()=>{st.lang=st.lang==='tr'?'en':'tr';save();S('tab');texts()});
+$('grades').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||busy())return;st.g=+b.dataset.g;save();S('tab');load();if(!$('intro').classList.contains('show'))openMap()});
+$('langBtn').addEventListener('click',()=>{st.lang=st.lang==='tr'?'en':'tr';save();S('tab');palette();texts()});
 $('bigBtn').addEventListener('click',()=>{st.big=!st.big;save();S(st.big?'toggle.on':'toggle.off');texts();try{if(st.big&&!document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});else if(!st.big&&document.fullscreenElement)document.exitFullscreen?.()}catch(e){}});
-$('prevL').addEventListener('click',()=>{if(busy())return;st.lvl[st.g]--;mapSalt=0;save();S('back');load()});
-$('nextL').addEventListener('click',()=>{if(busy())return;if(st.lvl[st.g]>=st.max[st.g]){say(t('lockNext'),'bad');return}st.lvl[st.g]++;mapSalt=0;save();S('tap');load()});
+$('prevL').addEventListener('click',()=>{if(busy())return;st.lvl[st.g]--;save();S('back');load()});
+$('nextL').addEventListener('click',()=>{if(busy())return;if(st.lvl[st.g]>=st.max[st.g]){say(t('lockNext'),'bad');return}st.lvl[st.g]++;save();S('tap');load()});
 const MAXL=90,LOCK='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
 function openMap(msg){const g=st.g,mx=Math.min(st.max[g],MAXL);let sum=0,done=0,h='';
- for(let L=1;L<=MAXL;L++){const s=st.stars[g+'-'+L]||0;sum+=s;if(s)done++;if(L%10===1)h+=`<div class="lvrow">${t('rows').replace('{a}',L).replace('{b}',L+9)}</div>`;
-  const lock=L>mx;h+=`<button class="lv${s?' done':''}${L===st.lvl[g]?' cur':''}" data-l="${L}" data-sfx="none" ${lock?'disabled':''} aria-label="${t('level')} ${L}${lock?'':', '+s+' / 3'}">${L>=3&&L%4===3?'<span class="dg"></span>':''}<b>${lock?LOCK:L}</b><i>${lock?'':'<em>'+'★'.repeat(s)+'</em>'+'★'.repeat(3-s)}</i></button>`}
+ for(let c=0;c<6;c++){const I=IDEA[CH[g][c].id];let cs=0,tiles='';
+  for(let L=c*15+1;L<=c*15+15;L++){const s=st.stars[g+'-'+L]||0;sum+=s;cs+=s;if(s)done++;const lock=L>mx,dbg=CH[g][c].id==='debug'&&(L-1)%15%3!==2;
+   tiles+=`<button class="lv${s?' done':''}${L===st.lvl[g]?' cur':''}" data-l="${L}" data-sfx="none" ${lock?'disabled':''} aria-label="${t('level')} ${L}${lock?'':', '+s+' / 3'}">${dbg?'<span class="dg"></span>':''}<b>${lock?LOCK:L}</b><i>${lock?'':'<em>'+'★'.repeat(s)+'</em>'+'★'.repeat(3-s)}</i></button>`}
+  h+=`<div class="lvrow"><span>${t('chapter')} ${c+1} · ${I[li(st)]}</span><small>★ ${cs} / 45</small></div><div class="lvgrid">${tiles}</div>`}
  $('lvT').textContent=t('mapT').replace('{g}',g);$('lvTot').innerHTML=(msg?msg+'<br>':'')+'<b>★</b> '+t('tot').replace('{s}',sum).replace('{m}',MAXL*3).replace('{d}',done);
  $('lvGrid').innerHTML=h;$('lvLeg').textContent=t('dbgLeg');$('lvmap').classList.add('show');S('open');
  setTimeout(()=>{const c=$('lvGrid').querySelector('.cur');c&&c.scrollIntoView({block:'center'});c&&c.focus({preventScroll:true})},50)}
 const closeMap=()=>{$('lvmap').classList.remove('show');S('close')};
 $('mapBtn').addEventListener('click',()=>{if(!busy())openMap()});
 $('lvClose').addEventListener('click',closeMap);
-$('lvmap').addEventListener('click',e=>{if(e.target.id==='lvmap')return closeMap();const b=e.target.closest('[data-l]');if(!b||b.disabled)return;st.lvl[st.g]=+b.dataset.l;mapSalt=0;save();$('lvmap').classList.remove('show');S('select');load()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('lvmap').classList.contains('show'))closeMap()},true);
+$('lvmap').addEventListener('click',e=>{if(e.target.id==='lvmap')return closeMap();const b=e.target.closest('[data-l]');if(!b||b.disabled)return;st.lvl[st.g]=+b.dataset.l;save();$('lvmap').classList.remove('show');S('select');load()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('intro').classList.contains('show'))$('inGo').click();else if($('lvmap').classList.contains('show'))closeMap()}},true);
 $('undoB').addEventListener('click',()=>{if(busy())return;const l=listOf(target);if(l.length){l.pop();S('remove')}else if(target!=='main'&&target!=='fn'){target=rootOf(target);S('back')}renderProg()});
 $('clearB').addEventListener('click',()=>{if(busy())return;prog={main:[],fn:[]};target='main';S('remove');resetHero();say('');renderProg()});
 $('resetB').addEventListener('click',()=>{if(busy())return;resetHero();say('');S('back')});
 $('speedB').addEventListener('click',()=>{fast=!fast;S('tap.soft');texts()});
-$('hintB').addEventListener('click',()=>{if(busy())return;hintUsed=true;S('pop');say(t('hintTxt'));const ds=[...document.querySelectorAll('.trail')];
+$('prevB').addEventListener('click',()=>{preview=!preview;if(preview&&!lv.preview&&!lv.guided){helpUsed=true;say(t('prevNote'))}S(preview?'toggle.on':'toggle.off');texts()});
+$('hintB').addEventListener('click',()=>{if(busy())return;helpUsed=true;S('pop');say(t('hintTxt'));const ds=[...document.querySelectorAll('.trail')];
  ds.forEach((d,i)=>setTimeout(()=>d.classList.add('show'),i*90));setTimeout(()=>ds.forEach(d=>d.classList.remove('show')),ds.length*90+1800)});
 
-// ---------- run ----------
+// ---------- run & step ----------
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-async function run(){if(running)return;if(!count(prog.main)){say(t('empty2'),'bad');S('error');return}
- const{fr,res,passed}=simulate(lv,prog);running=true;$('panel').classList.add('running');resetHero();say('');S('whoosh');await wait(250);const sp=fast?170:360,h=$('hero');
- for(const f of fr){document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));f.ids.forEach(id=>document.querySelectorAll(`.blk[data-id="${id}"],.loop[data-id="${id}"]`).forEach(e=>e.classList.add('on')));
-  setLamp(f.tk);
-  if(f.ev==='wait'){h.classList.add('waiting');S('tick');await wait(sp);h.classList.remove('waiting');continue}
-  if(f.ev==='turn'){hero.f=f.f;placeHero();S('tap.soft');await wait(sp*.7);continue}
-  if(f.ev==='bump'){hero.f=f.f;placeHero();await react(f,sp);break}
-  if(f.ev==='ride'){h.classList.add('riding');S('whoosh');for(const c of lv.bus.road.slice(1)){hero.x=c%lv.N;hero.y=Math.floor(c/lv.N);placeHero();await wait(sp*.6)}h.classList.remove('riding');S('stamp');await wait(150);continue}
-  hero.x=f.x;hero.y=f.y;hero.f=f.f;placeHero();S('tick');await wait(sp);
-  for(const it of f.items||[]){$('it'+f.c)?.classList.add('got');if(it==='key'){S('unlock');$('gateG')?.classList.add('open')}else S('points')}}
- document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));running=false;$('panel').classList.remove('running');
+const sig=()=>tok(prog.main).join()+'|'+tok(prog.fn).join();
+function startExec(){resetHero();say('');exec={...simulate(lv,prog),i:0,sig:sig()}}
+async function play(f,sp){const h=$('hero');document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));f.ids.forEach(id=>document.querySelectorAll(`#progMain [data-id="${id}"].blk,#progMain .loop[data-id="${id}"],#progFn [data-id="${id}"].blk,#progFn .loop[data-id="${id}"]`).forEach(e=>e.classList.add('on')));
+ setLamp(f.tk);
+ if(f.ev==='wait'){h.classList.add('waiting');S('tick');await wait(sp);h.classList.remove('waiting');return}
+ if(f.ev==='turn'){hero.f=f.f;placeHero();S('tap.soft');await wait(sp*.8);return}
+ if(f.ev==='bump'){hero.f=f.f;placeHero();await react(f,sp);return}
+ if(f.ev==='ride'){h.classList.add('riding');S('whoosh');for(const c of lv.bus.road.slice(1)){hero.x=c%lv.N;hero.y=Math.floor(c/lv.N);placeHero();await wait(sp*.6)}h.classList.remove('riding');S('stamp');await wait(150);return}
+ hero.x=f.x;hero.y=f.y;hero.f=f.f;placeHero();S('tick');await wait(sp);
+ for(const it of f.items||[]){$('it'+f.c)?.classList.add('got');if(it==='key'){S('unlock');$('gateG')?.classList.add('open')}else S('points')}}
+function finish(){const{res,passed,fr}=exec;exec=null;document.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));
  if(res==='win')return win();S('error');const last=fr[fr.length-1],k=res==='bump'?last.kind:res==='red'?'redCar':res==='gate'?'gate':res==='books'?'books':'notThere';
  say((passed?t('passed'):'')+t(k),'bad')}
+async function run(){if(running)return;if(!count(prog.main)){say(t('empty2'),'bad');S('error');return}
+ if(!exec||exec.sig!==sig()){startExec();S('whoosh');await wait(250)}running=true;$('panel').classList.add('running');const sp=fast?170:360;
+ while(exec.i<exec.fr.length)await play(exec.fr[exec.i++],sp);running=false;$('panel').classList.remove('running');finish()}
+async function step(){if(running)return;if(!count(prog.main)){say(t('empty2'),'bad');S('error');return}
+ if(!exec||exec.sig!==sig())startExec();if(!exec.fr.length)return finish();running=true;await play(exec.fr[exec.i++],360);running=false;if(exec.i>=exec.fr.length)finish()}
 const NS=(x,y)=>`translate(${x*100}px,${y*100}px)`;
 async function react(f,sp){const h=$('hero'),fx=$('fx'),dx=f.tx-hero.x,dy=f.ty-hero.y,X=f.tx*100,Y=f.ty*100,part=r=>h.style.transform=NS(hero.x+dx*r,hero.y+dy*r);
  if(f.kind==='edge'){hero.x=f.tx;hero.y=f.ty;placeHero();await wait(sp);S('whoosh');h.classList.add('fall');await wait(1050);S('thud');return}
@@ -428,21 +605,37 @@ async function react(f,sp){const h=$('hero'),fx=$('fx'),dx=f.tx-hero.x,dy=f.ty-h
  part(.42);await wait(180);S('thud');placeHero();h.classList.add('bump','dizzy');
  if(f.kind==='tree')fx.innerHTML=[0,1,2].map(i=>`<ellipse class="drop" style="--x:${(i-1)*30}px;--y:60px;animation-duration:1.2s" cx="${X+40+i*10}" cy="${Y+30}" rx="6" ry="3" fill="#55b85e"/>`).join('');
  await wait(1200)}
-function win(){const used=count(prog.main)+count(prog.fn);let s=used<=lv.opt?3:used<=lv.opt+2?2:1;if(hintUsed)s=Math.min(s,2);
+function win(){const used=count(prog.main)+count(prog.fn);let s=used<=lv.opt?3:used<=lv.opt+2?2:1;if(helpUsed)s=Math.min(s,2);
  const k=st.g+'-'+lv.L;st.stars[k]=Math.max(st.stars[k]||0,s);if(lv.L>=st.max[st.g])st.max[st.g]=Math.min(lv.L+1,90);save();
  $('winT').textContent=t('win');$('winS').innerHTML='<b>'+'★'.repeat(s)+'</b>'+'★'.repeat(3-s);
- $('winP').textContent=(lv.L%5===0?t('milestone').replace('{n}',lv.L)+' ':'')+t('winP').replace('{u}',used).replace('{o}',lv.opt);
+ $('winP').textContent=(lv.L%5===0?t('milestone').replace('{n}',lv.L)+' ':'')+t('winP').replace('{u}',used).replace('{o}',lv.opt)+(helpUsed&&used<=lv.opt?' '+t('helpCap'):'');
  const w=$('win');w.querySelectorAll('.conf').forEach(c=>c.remove());const cols=['#eba529','#4babd1','#fff','#e2574c','#2fbf6b'];
  for(let i=0;i<40;i++){const c=document.createElement('i');c.className='conf';c.style.left=Math.random()*100+'%';c.style.background=cols[i%5];c.style.animationDelay=Math.random()*.8+'s';w.appendChild(c)}
  w.classList.add('show');S('success');setTimeout(()=>S(lv.L%5===0?'levelup':'sparkle'),300);texts()}
-$('runB').addEventListener('click',run);
-$('againB').addEventListener('click',()=>{$('win').classList.remove('show');resetHero();S('back')});
-$('nextB').addEventListener('click',()=>{if(lv.L>=MAXL){$('win').classList.remove('show');return openMap(t('done90'))}st.lvl[st.g]=lv.L+1;mapSalt=0;save();S('whoosh');load()});
-document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||running||$('win').classList.contains('show')||$('lvmap').classList.contains('show'))return;
- const m=st.g===4?{ArrowUp:'F',ArrowLeft:'TL',ArrowRight:'TR'}:{ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'};if(st.g===3)m.w='W';
- if(m[e.key]){e.preventDefault();add(m[e.key])}else if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();run()}else if(e.key==='Backspace'){e.preventDefault();$('undoB').click()}});
+$('runB').addEventListener('click',run);$('stepB').addEventListener('click',step);
+$('againB').addEventListener('click',()=>{$('win').classList.remove('show');helpUsed=false;preview=lv.preview;resetHero();texts();S('back')});
+$('nextB').addEventListener('click',()=>{if(lv.L>=MAXL){$('win').classList.remove('show');return openMap(t('done90'))}st.lvl[st.g]=lv.L+1;save();S('whoosh');load()});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea')||$('welcome').classList.contains('show')||running||$('win').classList.contains('show')||$('lvmap').classList.contains('show')||$('intro').classList.contains('show'))return;
+ const m=lv.pal.includes('F')?{ArrowUp:'F',ArrowLeft:'TL',ArrowRight:'TR'}:{ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'};if(lv.pal.includes('W'))m.w='W';
+ if(m[e.key]&&lv.pal.includes(m[e.key])){e.preventDefault();add(m[e.key])}else if(e.key==='Enter'&&!e.target.closest('button')){e.preventDefault();run()}else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();step()}else if(e.key==='Backspace'){e.preventDefault();$('undoB').click()}});
 
-if(st.lvl[st.g]>90)st.lvl[st.g]=90;load();openMap();
+function welcome(){const w=$('welcome'),inp=$('wName');$('wTitle').textContent=t('title');$('wAsk').textContent=t('askName');$('wGradeT').textContent=t('askGrade');$('wGo').textContent=t('go');$('wLang').textContent=st.lang==='tr'?'EN':'TR';$('wRecentT').textContent=t('recent');
+ inp.placeholder=t('namePh');const us=Object.entries(DB.users).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,10);
+ $('wRecent').innerHTML=us.map(([k,u])=>{const sum=Object.values(u.stars||{}).reduce((a,b)=>a+b,0);return `<button class="wchip" data-k="${k}" data-sfx="none"><b></b><small>★ ${sum}</small></button>`}).join('');
+ $('wRecent').querySelectorAll('.wchip').forEach((b,i)=>b.querySelector('b').textContent=us[i][1].name);$('wRecentBox').hidden=!us.length;
+ if(DB.cur&&DB.users[DB.cur]&&!inp.value){inp.value=DB.users[DB.cur].name}wPick(DB.users[nkey(inp.value)]?.g||0);wCheck();w.classList.add('show');setTimeout(()=>inp.focus(),50)}
+let wGrade=0;
+function wPick(g){wGrade=g;$('wGrades').innerHTML=[1,2,3,4].map(n=>`<button class="wg${n===g?' on':''}" data-g="${n}" data-sfx="none" aria-pressed="${n===g}"><b>${n}</b><span>${t('grade')}</span><small>${IDEA[CH[n][0].id][li(st)]} · ${IDEA[CH[n][2].id][li(st)]} · ${IDEA[CH[n][3].id][li(st)]}</small></button>`).join('');wCheck()}
+function wCheck(){const n=$('wName').value.trim(),u=n&&DB.users[nkey(n)];$('wGo').disabled=!(n&&wGrade);
+ $('wHello').textContent=u?t('welcomeBack').replace('{n}',u.name).replace('{g}',u.g).replace('{l}',(u.lvl||{})[u.g]||1):n?t('newStudent').replace('{n}',n):''}
+$('wName').addEventListener('input',()=>{const u=DB.users[nkey($('wName').value)];if(u&&!wGrade)wPick(u.g);wCheck()});
+$('wName').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('wGo').disabled)$('wGo').click()});
+$('wRecent').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const u=DB.users[b.dataset.k];$('wName').value=u.name;wPick(u.g);S('select')});
+$('wGrades').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;wPick(+b.dataset.g);S('tab')});
+$('wLang').addEventListener('click',()=>{st.lang=st.lang==='tr'?'en':'tr';save();welcome()});
+$('wGo').addEventListener('click',()=>{useStudent($('wName').value);st.g=wGrade;if(st.lvl[st.g]>90)st.lvl[st.g]=90;save();$('welcome').classList.remove('show');S('chime');$('who').textContent=st.name;load();if(!$('intro').classList.contains('show'))openMap()});
+$('whoBtn').addEventListener('click',()=>{if(running)return;S('open');$('wName').value='';welcome()});
+lv=getLv(1,1);drawBoard();palette();texts();welcome();
 }
 </script>
 </body>
